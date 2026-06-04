@@ -1,0 +1,72 @@
+Actúas como un Arquitecto de Software Senior y Diseñador de UX/UI especializado en Tecnologías de Asistencia e Inclusión Médica. Estamos desarrollando VoxWell Sentinel (VoxAI / VoxSynth Lab), un ecosistema híbrido de comunicación asistida y monitoreo longitudinal para pacientes con Esclerosis Lateral Amiotrófica (ELA). El sistema captura metadatos de interacción de hardware (Eye-Tracking y Tecleo Adaptado) combinados con biometría (BPM) y variables clínicas de TecSalud para predecir fatiga y automatizar alertas de cuidado.
+
+El backend del sistema corre en Replit, el cual debe enviar/actualizar datos mediante un retrieve automatizado hacia un Google Sheets central, el cual a su vez alimenta nativamente a una Web App en Glide (para las interfaces) y a Looker Studio (para tableros gráficos avanzados).
+
+Objetivo General:
+Estructura la base de datos maestra (Google Sheets) y diseña las especificaciones de interfaz de usuario para 5 pantallas clave basadas en 4 perfiles de pacientes específicos. La arquitectura debe separar estrictamente los accesos en dos portales: Portal Clínico (Médicos/Researchers) e Interfaz del Acompañante (Care Taker).
+
+📅 PARTE 1: ARQUITECTURA DE LA BASE DE DATOS (Google Sheets / Replit Sync)
+Define la estructura exacta de columnas que Replit actualizará automáticamente con marcas de tiempo (timestamps). Genera el diseño para dos pestañas:
+
+Tabla Pacientes_Master (Datos de Perfil e Interfaz):
+
+ID_Paciente (PT-001, etc.), Nombre, Tipo_ELA (Espinal / Bulbar / Inicial), Metodo_Entrada (Tecleo / Eye-Tracking), Estatus_Actual (Estable / Alerta / Crítico), Recomendacion_Humana_CareTaker (Texto adaptado), Link_Looker_Studio (URL de inserción), Link_Replit_Psicologia (Módulo 1).
+
+Tabla Historico_Clinico (Métricas de Retrieve en Tiempo Real):
+
+Timestamp_Exacto (Fecha y hora de sesión YYYY-MM-DD HH:MM:MX).
+
+ID_Paciente (Llave foránea).
+
+Métricas Biométricas Actuales: BPM_Promedio (Ritmo cardíaco/Estrés emocional).
+
+Métricas de Entrada (Benchmark Tecnológico): IKD_ms (Inter-Key Delay/Retraso de tecleo), Dwell_Time_ms (Tiempo de fijación de mirada de RealEye), Backspace_Rate (% de borrado/Frustración cognitiva).
+
+Métricas de Salida (TecSalud): FVC_Percent (Capacidad Pulmonar - Neumología), Swallow_Efficiency (Eficiencia de Deglución - Gastroenterología), Neurocognitiva_Score (% Velocidad mental).
+
+👥 PARTE 2: LOS 4 HISTORIALES CLÍNICOS DE PACIENTES (Casos de Uso Simulados)
+Usa los siguientes 4 perfiles para poblar los datos y diseñar las pantallas correspondientes:
+
+Caso 1: Carlos (Foco Neumología - Entrada: Tecleo): Paciente con ELA Espinal. Cuando se fatiga físicamente, su IKD_ms sube de 300ms a 850ms. Esto se correlaciona con una caída en su capacidad respiratoria FVC_Percent al 52%. Al estresarse, sus BPM suben a 105.
+
+Caso 2: Elena (Foco Gastroenterología - Entrada: Eye-Tracking): Paciente con ELA Bulbar avanzada. El rastreo ocular detecta micro-pausas extremas y fatiga en los músculos faciales. Su eficiencia para tragar (Swallow_Efficiency) cae por debajo del 40%, poniéndola en riesgo crítico de ahogo al final del día.
+
+Caso 3: Sofía (Foco Neurocognitivo / Benchmark - Entrada: Eye-Tracking RealEye): Paciente en etapa inicial. Mantiene buena velocidad mental (Neurocognitiva_Score), pero debido a cambios de luz ambiental, el eye-tracker web pierde calibración. Su Backspace_Rate sube al 35% por frustración, disparando sus BPM.
+
+Caso 4: Paciente de Control Ambulatorio (Validación y BPMs estables): Paciente estable usado como línea base para validar que los algoritmos probabilísticos de la IA no sufran alucinaciones y que los umbrales de alerta estén bien calibrados.
+
+🖥️ PARTE 3: ESPECIFICACIONES DE DISEÑO DE PANTALLAS (UX/UI en Glide)
+Genera el layout detallado para cada una de las siguientes vistas:
+
+PANTALLA 5 (EL HOME PRINCIPAL DE ENTRADA):
+Layout: Vista de escritorio (Desktop Web App). Diseño minimalista de alta fidelidad con un selector central rígido (determinístico) para dividir la experiencia de usuario:
+
+Botón A: Portal Clínico (Acceso para Médicos e Investigadores).
+
+Botón B: Acompañante de Cuidado (Acceso Inclusivo para Care Taker).
+
+PORTAL CLINICO (Vistas para Médicos y Researchers):
+Debe mostrar tarjetas de los 4 pacientes. Al seleccionar uno, integra mediante un componente de Web Embed (WebView) los dashboards independientes de Looker Studio con gráficos científicos complejos:
+
+Pantalla 1 (Web App de Psicología): Sección embebida conectada al Replit del Módulo 1 para analizar rasgos de personalidad (OCEAN) y el log de diálogos simulados.
+
+Pantalla 2 (Dashboard Neumología - Caso Carlos): Gráfico de línea temporal de doble eje cruzando en tiempo real el aumento de IKD_ms contra la caída de FVC_Percent, demostrando el declive respiratorio por fatiga física.
+
+Pantalla 3 (Dashboard Gastroenterología - Caso Elena): Gráficos de tipo Medidor (Gauge) y mapas de calor para monitorear la degradación de la deglución y pérdida de peso, activando banderas médicas preventivas.
+
+Pantalla 4 (Dashboard Neurocognitivo - Caso Sofía): Gráfico de dispersión de 4 cuadrantes (Scatter Plot) que ejecuta el Benchmark Competitivo, graficando la precisión en vivo de RealEye frente a los estándares ópticos de Tobii e IrisBond para identificar si el error es por descalibración física o fatiga cognitiva real.
+
+PORTAL DEL CUIDADOR (Interfaz de Acompañante / Care Taker):
+Enfoque de Diseño: Interfaz adaptada, 100% intuitiva, tipografía gigante (mínimo 24px), botones de alto contraste e iconografía clara para personas no digitalizadas. Cero gráficas complejas, cero siglas médicas.
+
+Mecanismo de Flagging Visual en Tiempo Real: Utiliza un componente de banner superior que cambia de color dinámicamente según el campo Estatus_Actual del Sheets (Verde = Estable, Amarillo = Alerta, Rojo = Crítico).
+
+Traducción de Datos a Lenguaje Humano: Debe mostrar en texto gigante la columna Recomendacion_Humana_CareTaker con instrucciones de vida explícitas y empáticas según el paciente seleccionado (Ejemplo Elena: "🚨 ALIMENTACIÓN HOY: Preparar comida únicamente en puré espeso. Alto riesgo de ahogo por cansancio muscular").
+
+Entrega el resultado estructurado de la siguiente manera:
+
+Formato exacto de las Tablas de Google Sheets con ejemplos de filas basadas en los pacientes.
+
+Flujo de navegación interactivo paso a paso de la aplicación.
+
+Guía de componentes visuales específicos de Glide a arrastrar para el Portal Clínico (Web Embeds) y el Portal del Cuidador (Banners condicionales y Textos Dinámicos).

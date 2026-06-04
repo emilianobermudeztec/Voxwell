@@ -1,0 +1,444 @@
+
+<h2 class="sr-only">VoxWell Sentinel — Mockup interactivo de 5 pantallas con Portal Clínico y Portal Cuidador</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.screen{display:none;padding:0}
+.screen.active{display:block}
+.nav-bar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.nav-back{background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:4px 10px;font-size:13px;cursor:pointer;color:var(--color-text-primary)}
+.nav-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.badge{font-size:11px;padding:3px 8px;border-radius:20px}
+.badge-green{background:#EAF3DE;color:#3B6D11}
+.badge-yellow{background:#FAEEDA;color:#854F0B}
+.badge-red{background:#FCEBEB;color:#A32D2D}
+.badge-gray{background:#F1EFE8;color:#5F5E5A}
+.badge-teal{background:#E1F5EE;color:#0F6E56}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem}
+.btn-primary{background:#178BB5;color:#fff;border:none;border-radius:var(--border-radius-md);padding:10px 20px;font-size:14px;cursor:pointer;font-weight:500}
+.btn-outline{background:transparent;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:8px 16px;font-size:13px;cursor:pointer;color:var(--color-text-primary)}
+.metric-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center}
+.metric-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.metric-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.embed-box{background:var(--color-background-secondary);border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);padding:24px;text-align:center;color:var(--color-text-secondary);font-size:13px;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.status-banner{padding:12px 16px;border-radius:var(--border-radius-md);font-size:15px;font-weight:500;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.banner-green{background:#EAF3DE;color:#27500A}
+.banner-yellow{background:#FAEEDA;color:#633806}
+.banner-red{background:#FCEBEB;color:#791F1F}
+.caretaker-text{font-size:22px;font-weight:500;line-height:1.5;color:var(--color-text-primary);padding:16px;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);margin-bottom:16px}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.patient-row{display:flex;align-items:center;gap:12px;padding:12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);cursor:pointer;background:var(--color-background-primary)}
+.patient-row:hover{background:var(--color-background-secondary)}
+.avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0}
+.av-blue{background:#E6F1FB;color:#0C447C}
+.av-teal{background:#E1F5EE;color:#085041}
+.av-purple{background:#EEEDFE;color:#3C3489}
+.av-gray{background:#F1EFE8;color:#444441}
+.separator{height:0.5px;background:var(--color-border-tertiary);margin:12px 0}
+.tab-bar{display:flex;gap:4px;padding:0 16px 0;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.tab{padding:10px 14px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--color-text-secondary)}
+.tab.active{border-bottom:2px solid #178BB5;color:#178BB5;font-weight:500}
+.mini-chart{display:flex;align-items:flex-end;gap:3px;height:60px;padding:0 4px}
+.bar{border-radius:2px 2px 0 0;flex:1}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.info-key{color:var(--color-text-secondary)}
+.info-val{font-weight:500;color:var(--color-text-primary)}
+</style>
+
+<div id="app">
+
+<!-- SCREEN: HOME -->
+<div id="screen-home" class="screen active">
+  <div style="padding:48px 32px;text-align:center">
+    <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:8px">
+      <i class="ti ti-activity-heartbeat" style="font-size:28px;color:#178BB5" aria-hidden="true"></i>
+      <span style="font-size:24px;font-weight:500;color:var(--color-text-primary)">VoxWell Sentinel</span>
+    </div>
+    <p style="font-size:14px;color:var(--color-text-secondary);margin-bottom:6px">VoxSynth Lab · Monitoreo longitudinal ELA</p>
+    <div style="width:48px;height:2px;background:#178BB5;margin:0 auto 40px"></div>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:32px">Selecciona tu perfil de acceso para continuar</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:520px;margin:0 auto">
+      <div class="card" style="cursor:pointer;padding:28px 20px;text-align:left;border-radius:var(--border-radius-lg)" onclick="go('screen-clinical')">
+        <i class="ti ti-stethoscope" style="font-size:28px;color:#178BB5;margin-bottom:12px;display:block" aria-hidden="true"></i>
+        <div style="font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">Portal clínico</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:16px">Médicos e investigadores</div>
+        <button class="btn-primary" style="width:100%;font-size:13px">Acceder <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="card" style="cursor:pointer;padding:28px 20px;text-align:left;border-radius:var(--border-radius-lg)" onclick="go('screen-caretaker-select')">
+        <i class="ti ti-heart-handshake" style="font-size:28px;color:#1D9E75;margin-bottom:12px;display:block" aria-hidden="true"></i>
+        <div style="font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">Acompañante de cuidado</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:16px">Care Taker · Familiar</div>
+        <button style="width:100%;font-size:13px;background:#1D9E75;color:#fff;border:none;border-radius:var(--border-radius-md);padding:10px 20px;font-weight:500;cursor:pointer">Acceder <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--color-text-secondary);margin-top:32px">Backend sincronizado con Replit · Última actualización: hace 3 min</p>
+  </div>
+</div>
+
+<!-- SCREEN: CLINICAL PORTAL (patient list) -->
+<div id="screen-clinical" class="screen">
+  <div class="nav-bar">
+    <button class="nav-back" onclick="go('screen-home')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Inicio</button>
+    <span class="nav-title">Portal clínico</span>
+  </div>
+  <div style="padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="section-label">Pacientes activos</div>
+      <span style="font-size:12px;color:var(--color-text-secondary)">4 registros · Sync Replit <i class="ti ti-refresh" style="font-size:13px" aria-hidden="true"></i></span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="patient-row" onclick="goPatient('carlos')">
+        <div class="avatar av-blue">CA</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Carlos A.</div>
+          <div style="font-size:12px;color:var(--color-text-secondary)">PT-001 · ELA Espinal · Tecleo</div>
+        </div>
+        <span class="badge badge-yellow">Alerta</span>
+        <i class="ti ti-chevron-right" style="color:var(--color-text-secondary);font-size:16px" aria-hidden="true"></i>
+      </div>
+      <div class="patient-row" onclick="goPatient('elena')">
+        <div class="avatar av-teal">EL</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Elena M.</div>
+          <div style="font-size:12px;color:var(--color-text-secondary)">PT-002 · ELA Bulbar · Eye-Tracking</div>
+        </div>
+        <span class="badge badge-red">Crítico</span>
+        <i class="ti ti-chevron-right" style="color:var(--color-text-secondary);font-size:16px" aria-hidden="true"></i>
+      </div>
+      <div class="patient-row" onclick="goPatient('sofia')">
+        <div class="avatar av-purple">SO</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Sofía R.</div>
+          <div style="font-size:12px;color:var(--color-text-secondary)">PT-003 · ELA Inicial · Eye-Tracking RealEye</div>
+        </div>
+        <span class="badge badge-yellow">Alerta</span>
+        <i class="ti ti-chevron-right" style="color:var(--color-text-secondary);font-size:16px" aria-hidden="true"></i>
+      </div>
+      <div class="patient-row" onclick="goPatient('control')">
+        <div class="avatar av-gray">CT</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Paciente Control</div>
+          <div style="font-size:12px;color:var(--color-text-secondary)">PT-004 · Control Ambulatorio · Tecleo</div>
+        </div>
+        <span class="badge badge-green">Estable</span>
+        <i class="ti ti-chevron-right" style="color:var(--color-text-secondary);font-size:16px" aria-hidden="true"></i>
+      </div>
+    </div>
+    <div class="separator"></div>
+    <div class="section-label">Módulo analítico</div>
+    <div class="card" style="cursor:pointer" onclick="go('screen-psicologia')">
+      <div style="display:flex;align-items:center;gap:10px">
+        <i class="ti ti-brain" style="font-size:22px;color:#534AB7" aria-hidden="true"></i>
+        <div>
+          <div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Web App de psicología</div>
+          <div style="font-size:12px;color:var(--color-text-secondary)">Rasgos OCEAN · Diálogos VoxSynth Lab · Módulo 1</div>
+        </div>
+        <i class="ti ti-external-link" style="margin-left:auto;color:var(--color-text-secondary)" aria-hidden="true"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: PATIENT DETAIL (clinical) -->
+<div id="screen-patient" class="screen">
+  <div class="nav-bar">
+    <button class="nav-back" onclick="go('screen-clinical')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Pacientes</button>
+    <span class="nav-title" id="patient-nav-title">Carlos A.</span>
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab(this,'tab-overview')">Resumen</div>
+    <div class="tab" onclick="switchTab(this,'tab-dashboard')">Dashboard Looker</div>
+    <div class="tab" onclick="switchTab(this,'tab-history')">Histórico</div>
+  </div>
+  <!-- Tab Overview -->
+  <div id="tab-overview" style="padding:16px;display:block">
+    <div id="patient-info-block"></div>
+  </div>
+  <!-- Tab Dashboard -->
+  <div id="tab-dashboard" style="padding:16px;display:none">
+    <div class="embed-box" style="min-height:240px">
+      <i class="ti ti-chart-dots" style="font-size:32px;color:#178BB5" aria-hidden="true"></i>
+      <div style="font-weight:500;font-size:14px;color:var(--color-text-primary)" id="embed-title">Dashboard Looker Studio</div>
+      <div style="font-size:12px;color:var(--color-text-secondary)" id="embed-desc">IKD_ms vs FVC_Percent · Doble eje temporal</div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-top:4px">WebView embed — componente Glide "Embed"</div>
+      <a id="embed-link" href="#" style="font-size:12px;color:#178BB5;margin-top:8px">Abrir en Looker Studio <i class="ti ti-external-link" aria-hidden="true"></i></a>
+    </div>
+    <div style="margin-top:12px" id="chart-preview"></div>
+  </div>
+  <!-- Tab Histórico -->
+  <div id="tab-history" style="padding:16px;display:none">
+    <div class="section-label">Últimas sesiones · Historico_Clinico</div>
+    <div id="history-rows"></div>
+  </div>
+</div>
+
+<!-- SCREEN: PSICOLOGÍA -->
+<div id="screen-psicologia" class="screen">
+  <div class="nav-bar">
+    <button class="nav-back" onclick="go('screen-clinical')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Portal clínico</button>
+    <span class="nav-title">Web App psicología · Módulo 1</span>
+  </div>
+  <div style="padding:16px">
+    <div class="embed-box" style="min-height:200px;margin-bottom:16px">
+      <i class="ti ti-brain" style="font-size:32px;color:#534AB7" aria-hidden="true"></i>
+      <div style="font-weight:500;font-size:14px;color:var(--color-text-primary)">Replit Módulo 1 — VoxSynth Lab</div>
+      <div style="font-size:12px;color:var(--color-text-secondary)">500 diálogos simulados · Análisis rasgos OCEAN</div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">WebView embed conectado al endpoint de Replit</div>
+    </div>
+    <div class="section-label">Rasgos OCEAN detectados — promedio sesión</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+      <div class="metric-card"><div class="metric-label">Openness</div><div class="metric-val" style="font-size:18px">72%</div></div>
+      <div class="metric-card"><div class="metric-label">Conscientiousness</div><div class="metric-val" style="font-size:18px">65%</div></div>
+      <div class="metric-card"><div class="metric-label">Neuroticism</div><div class="metric-val" style="font-size:18px">41%</div></div>
+    </div>
+    <div class="card">
+      <div class="section-label">Log de diálogo reciente</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);font-style:italic;border-left:2px solid var(--color-border-secondary);padding-left:10px;margin-bottom:8px">"Me cuesta hablar con mi familia sobre lo que siento. Prefiero escribirlo."</div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">Sesión 2024-06-01 14:32 · Inferido: Alta Agreeableness + Introversión</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: CARETAKER SELECT -->
+<div id="screen-caretaker-select" class="screen">
+  <div class="nav-bar">
+    <button class="nav-back" onclick="go('screen-home')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Inicio</button>
+    <span class="nav-title">Portal del cuidador</span>
+  </div>
+  <div style="padding:20px">
+    <p style="font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">¿A quién estás cuidando hoy?</p>
+    <p style="font-size:14px;color:var(--color-text-secondary);margin-bottom:20px">Toca el nombre de tu familiar</p>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div onclick="goCaretaker('carlos')" style="cursor:pointer;display:flex;align-items:center;gap:16px;padding:20px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg)">
+        <div class="avatar av-blue" style="width:48px;height:48px;font-size:16px">CA</div>
+        <div><div style="font-size:20px;font-weight:500;color:var(--color-text-primary)">Carlos</div><span class="badge badge-yellow" style="font-size:13px;padding:4px 12px">Alerta</span></div>
+        <i class="ti ti-arrow-right" style="margin-left:auto;font-size:22px;color:var(--color-text-secondary)" aria-hidden="true"></i>
+      </div>
+      <div onclick="goCaretaker('elena')" style="cursor:pointer;display:flex;align-items:center;gap:16px;padding:20px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg)">
+        <div class="avatar av-teal" style="width:48px;height:48px;font-size:16px">EL</div>
+        <div><div style="font-size:20px;font-weight:500;color:var(--color-text-primary)">Elena</div><span class="badge badge-red" style="font-size:13px;padding:4px 12px">Crítico</span></div>
+        <i class="ti ti-arrow-right" style="margin-left:auto;font-size:22px;color:var(--color-text-secondary)" aria-hidden="true"></i>
+      </div>
+      <div onclick="goCaretaker('sofia')" style="cursor:pointer;display:flex;align-items:center;gap:16px;padding:20px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg)">
+        <div class="avatar av-purple" style="width:48px;height:48px;font-size:16px">SO</div>
+        <div><div style="font-size:20px;font-weight:500;color:var(--color-text-primary)">Sofía</div><span class="badge badge-yellow" style="font-size:13px;padding:4px 12px">Alerta</span></div>
+        <i class="ti ti-arrow-right" style="margin-left:auto;font-size:22px;color:var(--color-text-secondary)" aria-hidden="true"></i>
+      </div>
+      <div onclick="goCaretaker('control')" style="cursor:pointer;display:flex;align-items:center;gap:16px;padding:20px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg)">
+        <div class="avatar av-gray" style="width:48px;height:48px;font-size:16px">CT</div>
+        <div><div style="font-size:20px;font-weight:500;color:var(--color-text-primary)">Paciente Control</div><span class="badge badge-green" style="font-size:13px;padding:4px 12px">Estable</span></div>
+        <i class="ti ti-arrow-right" style="margin-left:auto;font-size:22px;color:var(--color-text-secondary)" aria-hidden="true"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: CARETAKER VIEW -->
+<div id="screen-caretaker" class="screen">
+  <div class="nav-bar">
+    <button class="nav-back" onclick="go('screen-caretaker-select')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Pacientes</button>
+    <span class="nav-title" id="caretaker-nav-title">Cuidado de Elena</span>
+  </div>
+  <div style="padding:16px">
+    <div id="caretaker-banner" class="status-banner banner-green">
+      <i class="ti ti-circle-check" style="font-size:22px" aria-hidden="true" id="banner-icon"></i>
+      <span id="banner-text" style="font-size:16px">Estado actual: Estable</span>
+    </div>
+    <div id="caretaker-recommendation" class="caretaker-text"></div>
+    <div class="separator"></div>
+    <div class="section-label">Señales de hoy — sin términos médicos</div>
+    <div id="caretaker-signals"></div>
+    <div style="margin-top:20px;padding:14px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)">
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:4px">¿Necesitas ayuda ahora?</div>
+      <button class="btn-primary" style="width:100%;font-size:16px;padding:14px" onclick="alert('Llamando al equipo médico de TecSalud...')"><i class="ti ti-phone" aria-hidden="true"></i> Llamar al equipo médico</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const patients={
+  carlos:{
+    name:"Carlos A.",tipo:"ELA Espinal",metodo:"Tecleo",status:"Alerta",
+    metrics:{bpm:105,ikd:850,dwell:null,backspace:null,fvc:52,swallow:null,neuro:null},
+    embedTitle:"Dashboard neumología — Pantalla 2",
+    embedDesc:"IKD_ms (↑850ms) vs FVC_Percent (↓52%) · Gráfico doble eje temporal",
+    embedLink:"https://lookerstudio.google.com/embed/PT001",
+    chartBars:[40,45,50,52,55,48,42,38,35,34,34,33],chartColor:"#FA7C5A",
+    chartLabel:"FVC% (caída por fatiga)",
+    history:[
+      {ts:"2024-06-03 18:45",bpm:105,ikd:850,fvc:52},
+      {ts:"2024-06-03 15:20",bpm:98,ikd:680,fvc:55},
+      {ts:"2024-06-02 09:10",bpm:82,ikd:320,fvc:62}
+    ],
+    caretakerBanner:"banner-yellow",bannerIcon:"ti-alert-triangle",bannerText:"Estado actual: Alerta — Fatiga física detectada",
+    recommendation:"⚠️ DESCANSO OBLIGATORIO: Carlos está muy cansado físicamente. Ayúdalo a recostarse y pausa cualquier actividad que requiera esfuerzo con las manos o la escritura.",
+    signals:[
+      {icon:"ti-keyboard",text:"Está tardando mucho más de lo normal para escribir"},
+      {icon:"ti-heart-rate-monitor",text:"Su corazón está latiendo más rápido — señal de estrés"},
+      {icon:"ti-lungs",text:"Su capacidad de respirar está por debajo de lo ideal hoy"}
+    ]
+  },
+  elena:{
+    name:"Elena M.",tipo:"ELA Bulbar",metodo:"Eye-Tracking",status:"Crítico",
+    metrics:{bpm:112,ikd:null,dwell:2400,backspace:null,fvc:null,swallow:38,neuro:null},
+    embedTitle:"Dashboard gastroenterología — Pantalla 3",
+    embedDesc:"Swallow_Efficiency (↓38%) · Gauge + Mapa de calor · Banderas preventivas",
+    embedLink:"https://lookerstudio.google.com/embed/PT002",
+    chartBars:[70,65,60,55,48,42,38,38,37,36,38,36],chartColor:"#E24B4A",
+    chartLabel:"Swallow efficiency % (degradación)",
+    history:[
+      {ts:"2024-06-03 19:00",bpm:112,dwell:2400,swallow:38},
+      {ts:"2024-06-03 14:30",bpm:101,dwell:1800,swallow:45},
+      {ts:"2024-06-02 10:00",bpm:88,dwell:1100,swallow:61}
+    ],
+    caretakerBanner:"banner-red",bannerIcon:"ti-alert-octagon",bannerText:"Estado actual: CRÍTICO — Riesgo de ahogo alto",
+    recommendation:"🚨 ALIMENTACIÓN HOY: Preparar comida únicamente en puré espeso. Alto riesgo de ahogo por cansancio muscular. No dar líquidos sin espesante.",
+    signals:[
+      {icon:"ti-eye",text:"Sus ojos muestran señales de cansancio extremo — las pausas son largas"},
+      {icon:"ti-droplet",text:"Tiene dificultad para tragar — hoy más que ayer"},
+      {icon:"ti-fork-spoon",text:"Solo alimentos muy suaves y espesos — nada sólido ni líquido sin preparar"}
+    ]
+  },
+  sofia:{
+    name:"Sofía R.",tipo:"ELA Inicial",metodo:"Eye-Tracking RealEye",status:"Alerta",
+    metrics:{bpm:95,ikd:null,dwell:1200,backspace:35,fvc:null,swallow:null,neuro:78},
+    embedTitle:"Dashboard neurocognitivo — Pantalla 4",
+    embedDesc:"Scatter Plot 4 cuadrantes: RealEye vs Tobii vs IrisBond · Benchmark competitivo",
+    embedLink:"https://lookerstudio.google.com/embed/PT003",
+    chartBars:[92,90,88,85,80,74,72,68,65,63,62,60],chartColor:"#7F77DD",
+    chartLabel:"Precisión RealEye (%) — desviación por luz",
+    history:[
+      {ts:"2024-06-03 17:50",bpm:95,backspace:35,neuro:78},
+      {ts:"2024-06-03 12:10",bpm:85,backspace:18,neuro:84},
+      {ts:"2024-06-02 10:30",bpm:75,backspace:10,neuro:91}
+    ],
+    caretakerBanner:"banner-yellow",bannerIcon:"ti-alert-triangle",bannerText:"Estado actual: Alerta — Frustración con el dispositivo",
+    recommendation:"💡 AMBIENTE: Revisar que la luz del cuarto donde está Sofía sea uniforme y no tenga reflejos. El dispositivo que usa para comunicarse necesita buena iluminación para funcionar bien.",
+    signals:[
+      {icon:"ti-sun",text:"La luz del cuarto puede estar afectando su dispositivo de comunicación"},
+      {icon:"ti-rotate",text:"Está borrando más de lo normal — puede estar frustrada"},
+      {icon:"ti-mood-happy",text:"Su capacidad mental sigue bien — el problema es técnico, no de salud"}
+    ]
+  },
+  control:{
+    name:"Paciente Control",tipo:"Control Ambulatorio",metodo:"Tecleo",status:"Estable",
+    metrics:{bpm:72,ikd:310,dwell:null,backspace:5,fvc:88,swallow:null,neuro:94},
+    embedTitle:"Dashboard control — Línea base",
+    embedDesc:"BPM estables · IKD nominal · Validación de umbrales de alerta",
+    embedLink:"https://lookerstudio.google.com/embed/PT004",
+    chartBars:[88,89,87,88,90,89,88,88,87,88,88,87],chartColor:"#1D9E75",
+    chartLabel:"FVC% (línea base estable)",
+    history:[
+      {ts:"2024-06-03 16:00",bpm:72,ikd:310,fvc:88},
+      {ts:"2024-06-02 16:00",bpm:70,ikd:295,fvc:89},
+      {ts:"2024-06-01 16:00",bpm:71,ikd:308,fvc:88}
+    ],
+    caretakerBanner:"banner-green",bannerIcon:"ti-circle-check",bannerText:"Estado actual: Estable — Todo bien hoy",
+    recommendation:"✅ RUTINA NORMAL: Hoy todo está en orden. Sigue la rutina habitual. Puedes darle sus actividades normales sin restricciones adicionales.",
+    signals:[
+      {icon:"ti-heart",text:"Su corazón está latiendo normalmente"},
+      {icon:"ti-keyboard",text:"Está escribiendo a su velocidad habitual — sin problemas"},
+      {icon:"ti-mood-happy",text:"Sin señales de cansancio o estrés hoy"}
+    ]
+  }
+};
+
+let currentPatient=null;
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function switchTab(el,tabId){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['tab-overview','tab-dashboard','tab-history'].forEach(t=>{
+    document.getElementById(t).style.display='none';
+  });
+  document.getElementById(tabId).style.display='block';
+}
+
+function goPatient(id){
+  currentPatient=id;
+  const p=patients[id];
+  document.getElementById('patient-nav-title').textContent=p.name;
+  document.getElementById('embed-title').textContent=p.embedTitle;
+  document.getElementById('embed-desc').textContent=p.embedDesc;
+  document.getElementById('embed-link').href=p.embedLink;
+
+  const m=p.metrics;
+  const fields=[
+    {k:'BPM promedio',v:m.bpm?m.bpm+' bpm':null},
+    {k:'IKD retraso tecleo',v:m.ikd?m.ikd+' ms':null},
+    {k:'Dwell time (mirada)',v:m.dwell?m.dwell+' ms':null},
+    {k:'Backspace rate',v:m.backspace?m.backspace+'%':null},
+    {k:'FVC capacidad pulmonar',v:m.fvc?m.fvc+'%':null},
+    {k:'Swallow efficiency',v:m.swallow?m.swallow+'%':null},
+    {k:'Score neurocognitivo',v:m.neuro?m.neuro+'%':null}
+  ].filter(f=>f.v!==null);
+
+  const sb=p.status==='Crítico'?'badge-red':p.status==='Alerta'?'badge-yellow':'badge-green';
+  let html=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+    <div class="metric-card" style="flex:1"><div class="metric-label">Tipo ELA</div><div class="metric-val" style="font-size:14px">${p.tipo}</div></div>
+    <div class="metric-card" style="flex:1"><div class="metric-label">Método entrada</div><div class="metric-val" style="font-size:14px">${p.metodo}</div></div>
+    <div class="metric-card" style="flex:1"><div class="metric-label">Estado</div><div class="metric-val"><span class="badge ${sb}" style="font-size:13px">${p.status}</span></div></div>
+  </div>
+  <div class="section-label">Métricas última sesión</div>
+  <div class="card" style="padding:8px 12px">`;
+  fields.forEach(f=>{
+    html+=`<div class="info-row"><span class="info-key">${f.k}</span><span class="info-val">${f.v}</span></div>`;
+  });
+  html+='</div>';
+  document.getElementById('patient-info-block').innerHTML=html;
+
+  const bars=p.chartBars;
+  const maxB=Math.max(...bars);
+  let chartHtml=`<div class="section-label" style="margin-bottom:8px">${p.chartLabel}</div>
+  <div class="mini-chart">`;
+  bars.forEach(b=>{
+    const h=Math.round((b/maxB)*56);
+    chartHtml+=`<div class="bar" style="height:${h}px;background:${p.chartColor};opacity:0.8"></div>`;
+  });
+  chartHtml+=`</div><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--color-text-secondary);padding:0 4px;margin-top:2px"><span>-12 sesiones</span><span>Última</span></div>`;
+  document.getElementById('chart-preview').innerHTML=chartHtml;
+
+  let hRows='';
+  p.history.forEach(h=>{
+    const vals=Object.entries(h).filter(([k])=>k!=='ts').map(([k,v])=>`<span style="margin-left:8px;font-size:11px;color:var(--color-text-secondary)">${k}: <b style="color:var(--color-text-primary)">${v}</b></span>`).join('');
+    hRows+=`<div style="padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px"><i class="ti ti-clock" style="font-size:12px" aria-hidden="true"></i> ${h.ts}</div>
+      <div>${vals}</div>
+    </div>`;
+  });
+  document.getElementById('history-rows').innerHTML=hRows;
+
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  ['tab-overview','tab-dashboard','tab-history'].forEach((t,i)=>{
+    document.getElementById(t).style.display=i===0?'block':'none';
+  });
+  go('screen-patient');
+}
+
+function goCaretaker(id){
+  const p=patients[id];
+  document.getElementById('caretaker-nav-title').textContent='Cuidado de '+p.name.split(' ')[0];
+  const banner=document.getElementById('caretaker-banner');
+  banner.className='status-banner '+p.caretakerBanner;
+  document.getElementById('banner-icon').className='ti '+p.bannerIcon;
+  document.getElementById('banner-text').textContent=p.bannerText;
+  document.getElementById('caretaker-recommendation').textContent=p.recommendation;
+  let sigHtml='';
+  p.signals.forEach(s=>{
+    sigHtml+=`<div style="display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <i class="ti ${s.icon}" style="font-size:22px;color:var(--color-text-secondary);flex-shrink:0;margin-top:2px" aria-hidden="true"></i>
+      <span style="font-size:18px;color:var(--color-text-primary)">${s.text}</span>
+    </div>`;
+  });
+  document.getElementById('caretaker-signals').innerHTML=sigHtml;
+  go('screen-caretaker');
+}
+</script>
