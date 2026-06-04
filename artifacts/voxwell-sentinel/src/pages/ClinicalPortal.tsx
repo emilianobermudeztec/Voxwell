@@ -13,9 +13,12 @@ export default function ClinicalPortal() {
   const { data: apiPatients, isFetching, isError, dataUpdatedAt } = usePatients();
 
   const STALE_WARNING_MS = 5 * 60 * 1000;
-  const syncAgeMs = dataUpdatedAt ? Date.now() - dataUpdatedAt : null;
-  const syncLabel = dataUpdatedAt
-    ? timeAgo(new Date(dataUpdatedAt).toISOString(), lang)
+  // Use syncedAt from the server payload — it reflects the actual last Google Sheets fetch,
+  // not the HTTP response time. When backend serves stale cache, syncedAt stays old.
+  const serverSyncedAt = apiPatients?.[0]?.syncedAt ?? null;
+  const syncAgeMs = serverSyncedAt ? Date.now() - new Date(serverSyncedAt).getTime() : null;
+  const syncLabel = serverSyncedAt
+    ? timeAgo(serverSyncedAt, lang)
     : null;
   const isStaleWarning = !isFetching && !isError && syncAgeMs !== null && syncAgeMs > STALE_WARNING_MS;
 
