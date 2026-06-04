@@ -1,13 +1,34 @@
 import { Link } from "wouter";
-import { PATIENTS } from "@/data/patients";
+import { PATIENTS, PATIENT_ID_TO_KEY } from "@/data/patients";
 import { HeartHandshake, ArrowLeft } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 import { useT } from "@/lib/i18n";
 import { AppControls } from "@/components/AppControls";
+import { usePatients } from "@/hooks/useLiveData";
 
 export default function CaretakerSelect() {
   const { lang } = useApp();
   const t = useT(lang);
+  const { data: apiPatients } = usePatients();
+
+  const patientList = (() => {
+    if (!apiPatients || apiPatients.length === 0) {
+      return Object.entries(PATIENTS).map(([key, p]) => ({
+        key,
+        name: p.name,
+        status: "—",
+      }));
+    }
+    return apiPatients.map((ap) => {
+      const key = PATIENT_ID_TO_KEY[ap.idPaciente] ?? ap.idPaciente.toLowerCase();
+      const staticP = PATIENTS[key];
+      return {
+        key,
+        name: staticP?.name ?? ap.nombre,
+        status: ap.estatusActual,
+      };
+    });
+  })();
 
   return (
     <div className="min-h-[100dvh] w-full bg-orange-50/50 dark:bg-[#1a1208]">
@@ -29,24 +50,25 @@ export default function CaretakerSelect() {
         <p className="text-xl text-center text-gray-500 dark:text-gray-400 mb-16">{t("caretaker_question_desc")}</p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {(Object.entries(PATIENTS) as [string, typeof PATIENTS[keyof typeof PATIENTS]][]).map(([key, patient]) => {
+          {patientList.map(({ key, name, status }) => {
             const statusLabel =
-              patient.status === "Estable" ? t("status_estable") :
-              patient.status === "Alerta" ? t("status_alerta") :
-              patient.status === "Crítico" ? t("status_critico") : patient.status;
+              status === "Estable" ? t("status_estable") :
+              status === "Alerta" ? t("status_alerta") :
+              status === "Crítico" ? t("status_critico") : status;
 
             const statusColor =
-              patient.status === "Crítico" ? "text-red-600" :
-              patient.status === "Alerta" ? "text-amber-600" :
-              "text-emerald-600";
+              status === "Crítico" ? "text-red-600" :
+              status === "Alerta" ? "text-amber-600" :
+              status === "Estable" ? "text-emerald-600" :
+              "text-gray-400";
 
             return (
               <Link key={key} href={`/caretaker/${key}`} className="block focus:outline-none" data-testid={`card-caretaker-${key}`}>
                 <div className="bg-white dark:bg-[#1f1710] rounded-3xl p-10 border-2 border-orange-100 dark:border-orange-900/30 hover:border-orange-300 dark:hover:border-orange-600/50 hover:shadow-2xl transition-all text-center cursor-pointer group">
                   <div className="w-32 h-32 mx-auto rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-4xl font-bold text-orange-600 mb-6 group-hover:scale-110 transition-transform">
-                    {patient.name.substring(0, 2).toUpperCase()}
+                    {name.substring(0, 2).toUpperCase()}
                   </div>
-                  <h3 className="text-4xl font-bold text-gray-800 dark:text-white mb-2">{patient.name}</h3>
+                  <h3 className="text-4xl font-bold text-gray-800 dark:text-white mb-2">{name}</h3>
                   <p className={`text-2xl font-semibold ${statusColor} mb-2`}>{statusLabel}</p>
                   <p className="text-xl text-gray-400">{t("caretaker_tap")}</p>
                 </div>

@@ -1,0 +1,3 @@
+- [Google Sheets live integration](sheets-integration.md) — Express route fetches CSV, parses European decimals (comma→period), 30s cache; no API key needed.
+- [Orval hooks queryKey](orval-hooks-querykey.md) — TanStack Query v5 requires queryKey in UseQueryOptions; use generated getGet*QueryKey() helpers when overriding options.
+- [Chart data transform pattern](chart-transform-pattern.md) — PatientDetail transforms ClinicalSession[] into typed chart-specific shapes before passing to chart components; charts are pure display.

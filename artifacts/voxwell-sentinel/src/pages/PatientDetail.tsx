@@ -1,6 +1,6 @@
 import { useParams, Link } from "wouter";
-import { PATIENTS } from "@/data/patients";
-import { ArrowLeft, Heart, Wind, Keyboard, Brain, Clock, AlertTriangle } from "lucide-react";
+import { PATIENTS, PATIENT_KEY_TO_ID, formatSessionDate } from "@/data/patients";
+import { ArrowLeft, Heart, Wind, Keyboard, Brain, Clock, AlertTriangle, Loader2 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MetricCard } from "@/components/MetricCard";
@@ -12,33 +12,93 @@ import { motion } from "framer-motion";
 import { useApp } from "@/contexts/AppContext";
 import { useT } from "@/lib/i18n";
 import { AppControls } from "@/components/AppControls";
+import { usePatients, usePatientHistory } from "@/hooks/useLiveData";
+import type { ClinicalSession } from "@workspace/api-client-react";
 
 export default function PatientDetail() {
   const { patientId } = useParams();
   const { lang } = useApp();
   const t = useT(lang);
 
-  const patientKey = patientId as keyof typeof PATIENTS;
-  const patient = PATIENTS[patientKey];
+  const patientKey = patientId as string;
+  const staticPatient = PATIENTS[patientKey];
+  const patientApiId = PATIENT_KEY_TO_ID[patientKey] ?? "";
 
-  if (!patient) {
+  const { data: apiPatients } = usePatients();
+  const { data: history, isLoading: historyLoading } = usePatientHistory(patientApiId);
+
+  if (!staticPatient) {
     return <div className="p-8 text-white">{t("patient_not_found")}</div>;
   }
 
+  const apiPatient = apiPatients?.find((p) => p.idPaciente === patientApiId);
+  const liveStatus = apiPatient?.estatusActual ?? "—";
   const localizedStatus =
-    patient.status === "Estable" ? t("status_estable") :
-    patient.status === "Alerta" ? t("status_alerta") :
-    patient.status === "Crítico" ? t("status_critico") : patient.status;
+    liveStatus === "Estable" ? t("status_estable") :
+    liveStatus === "Alerta" ? t("status_alerta") :
+    liveStatus === "Crítico" ? t("status_critico") : liveStatus;
+
+  const sessions: ClinicalSession[] = history ?? [];
+  const lastSession = sessions.length > 0 ? sessions[sessions.length - 1] : undefined;
+
+  const pulmoData = sessions
+    .filter((s) => s.ikdMs !== undefined || s.fvcPercent !== undefined)
+    .map((s) => ({
+      label: formatSessionDate(s.timestampExacto),
+      ikd: s.ikdMs,
+      fvc: s.fvcPercent,
+    }));
+
+  const gastroData = sessions
+    .filter((s) => s.swallowEfficiency !== undefined)
+    .map((s) => ({
+      label: formatSessionDate(s.timestampExacto),
+      swallow: s.swallowEfficiency,
+      dwell: s.dwellTimeMs,
+    }));
+
+  const neuroData = sessions
+    .filter((s) => s.neurocognitivaScore !== undefined && s.backspaceRate !== undefined)
+    .map((s) => ({
+      score: s.neurocognitivaScore as number,
+      backspace: s.backspaceRate as number,
+    }));
+
+  const baselineData = sessions
+    .filter((s) => s.ikdMs !== undefined || s.bpmPromedio !== undefined)
+    .map((s) => ({
+      label: formatSessionDate(s.timestampExacto),
+      ikd: s.ikdMs,
+      bpm: s.bpmPromedio,
+    }));
+
+  const currentSwallow = lastSession?.swallowEfficiency ?? 0;
 
   const renderDashboard = () => {
-    switch (patient.dashboardType) {
-      case "pulmonology": return <PulmonologyChart data={patient.sessions} />;
-      case "gastro": return <GastroChart data={patient.sessions} currentSwallow={patient.metrics.swallow!} />;
-      case "neuro": return <NeuroChart data={patient.benchmarkData!} />;
-      case "baseline": return <BaselineChart data={patient.sessions} />;
+    if (historyLoading) {
+      return (
+        <div className="h-[400px] flex items-center justify-center">
+          <Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" />
+        </div>
+      );
+    }
+    switch (staticPatient.dashboardType) {
+      case "pulmonology": return <PulmonologyChart data={pulmoData} />;
+      case "gastro": return <GastroChart data={gastroData} currentSwallow={currentSwallow} />;
+      case "neuro": return <NeuroChart data={neuroData} />;
+      case "baseline": return <BaselineChart data={baselineData} />;
       default: return null;
     }
   };
+
+  const displayHistory = [...sessions].reverse().slice(0, 60);
+
+  const hasIkd = sessions.some((s) => s.ikdMs !== undefined);
+  const hasFvc = sessions.some((s) => s.fvcPercent !== undefined);
+  const hasDwell = sessions.some((s) => s.dwellTimeMs !== undefined);
+  const hasSwallow = sessions.some((s) => s.swallowEfficiency !== undefined);
+  const hasBackspace = sessions.some((s) => s.backspaceRate !== undefined);
+  const hasNeuro = sessions.some((s) => s.neurocognitivaScore !== undefined);
 
   return (
     <div className="min-h-[100dvh] w-full bg-gray-50 dark:bg-[#0F1623] text-gray-900 dark:text-white pb-12 transition-colors duration-300">
@@ -50,15 +110,21 @@ export default function PatientDetail() {
             </Link>
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{patient.name}</h1>
-                <StatusBadge status={localizedStatus} rawStatus={patient.status} />
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{staticPatient.name}</h1>
+                <StatusBadge status={localizedStatus} rawStatus={liveStatus} />
               </div>
               <div className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2 mt-1">
-                <span className="font-mono">{patient.id}</span>
+                <span className="font-mono">{staticPatient.id}</span>
                 <span>•</span>
-                <span>{patient.tipo}</span>
+                <span>{staticPatient.tipo}</span>
                 <span>•</span>
-                <span>{patient.metodo}</span>
+                <span>{staticPatient.metodo}</span>
+                {sessions.length > 0 && (
+                  <>
+                    <span>•</span>
+                    <span className="text-[#178BB5]">{sessions.length} {lang === "es" ? "sesiones reales" : "real sessions"}</span>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -98,57 +164,69 @@ export default function PatientDetail() {
               animate={{ opacity: 1, y: 0 }}
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
             >
-              <MetricCard
-                title={t("metric_bpm")}
-                value={patient.metrics.bpm}
-                unit="bpm"
-                icon={<Heart className="w-5 h-5 text-rose-500" />}
-                trend={{ value: "↑ 5%", isPositive: false }}
-              />
-              {patient.metrics.ikd && (
+              {lastSession?.bpmPromedio !== undefined && (
+                <MetricCard
+                  title={t("metric_bpm")}
+                  value={Math.round(lastSession.bpmPromedio)}
+                  unit="bpm"
+                  icon={<Heart className="w-5 h-5 text-rose-500" />}
+                  trend={{ value: lastSession.bpmPromedio > 100 ? "↑ Elevado" : "Normal", isPositive: lastSession.bpmPromedio <= 100 }}
+                />
+              )}
+              {lastSession?.ikdMs !== undefined && (
                 <MetricCard
                   title={t("metric_ikd")}
-                  value={patient.metrics.ikd}
+                  value={Math.round(lastSession.ikdMs)}
                   unit="ms"
                   icon={<Keyboard className="w-5 h-5 text-blue-500" />}
-                  trend={{ value: "↑ 120ms", isPositive: false }}
+                  trend={{ value: lastSession.ikdMs > 500 ? "↑ Lento" : "Normal", isPositive: lastSession.ikdMs <= 500 }}
                 />
               )}
-              {patient.metrics.fvc && (
+              {lastSession?.fvcPercent !== undefined && (
                 <MetricCard
                   title={t("metric_fvc")}
-                  value={patient.metrics.fvc}
+                  value={Math.round(lastSession.fvcPercent)}
                   unit="%"
                   icon={<Wind className="w-5 h-5 text-sky-500" />}
-                  trend={{ value: "↓ 2%", isPositive: false }}
+                  trend={{ value: lastSession.fvcPercent < 60 ? "↓ Bajo" : "Normal", isPositive: lastSession.fvcPercent >= 60 }}
                 />
               )}
-              {patient.metrics.dwell && (
+              {lastSession?.dwellTimeMs !== undefined && (
                 <MetricCard
                   title={t("metric_dwell")}
-                  value={patient.metrics.dwell}
+                  value={Math.round(lastSession.dwellTimeMs)}
                   unit="ms"
                   icon={<Clock className="w-5 h-5 text-purple-500" />}
-                  trend={{ value: "↑ 400ms", isPositive: false }}
+                  trend={{ value: lastSession.dwellTimeMs > 2000 ? "↑ Elevado" : "Normal", isPositive: lastSession.dwellTimeMs <= 2000 }}
                 />
               )}
-              {patient.metrics.swallow && (
+              {lastSession?.swallowEfficiency !== undefined && (
                 <MetricCard
                   title={t("metric_swallow")}
-                  value={patient.metrics.swallow}
+                  value={Math.round(lastSession.swallowEfficiency)}
                   unit="%"
                   icon={<AlertTriangle className="w-5 h-5 text-amber-500" />}
-                  trend={{ value: "↓ 12%", isPositive: false }}
+                  trend={{ value: lastSession.swallowEfficiency < 50 ? "↓ Crítico" : "Normal", isPositive: lastSession.swallowEfficiency >= 50 }}
                 />
               )}
-              {patient.metrics.neuro && (
+              {lastSession?.neurocognitivaScore !== undefined && (
                 <MetricCard
                   title={t("metric_neuro")}
-                  value={patient.metrics.neuro}
+                  value={Math.round(lastSession.neurocognitivaScore)}
                   unit="/100"
                   icon={<Brain className="w-5 h-5 text-indigo-500" />}
-                  trend={{ value: lang === "es" ? "Estable" : "Stable", isPositive: true }}
+                  trend={{ value: lastSession.neurocognitivaScore >= 80 ? "Estable" : "↓ Atención", isPositive: lastSession.neurocognitivaScore >= 80 }}
                 />
+              )}
+              {!lastSession && historyLoading && (
+                <div className="col-span-full flex items-center justify-center py-12">
+                  <Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" />
+                </div>
+              )}
+              {!lastSession && !historyLoading && (
+                <div className="col-span-full text-center py-12 text-gray-400 dark:text-gray-600">
+                  {lang === "es" ? "Sin datos de sesión disponibles" : "No session data available"}
+                </div>
               )}
             </motion.div>
           </TabsContent>
@@ -160,8 +238,13 @@ export default function PatientDetail() {
               className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
             >
               <div className="mb-6">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{patient.dashboardTitle}</h2>
-                <p className="text-gray-500 dark:text-gray-400 text-sm">{patient.dashboardDesc}</p>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{staticPatient.dashboardTitle}</h2>
+                <p className="text-gray-500 dark:text-gray-400 text-sm">{staticPatient.dashboardDesc}</p>
+                {sessions.length > 0 && (
+                  <p className="text-[#178BB5] text-xs mt-1 font-medium">
+                    {sessions.length} {lang === "es" ? "registros reales del Google Sheets" : "real records from Google Sheets"}
+                  </p>
+                )}
               </div>
               {renderDashboard()}
             </motion.div>
@@ -173,34 +256,51 @@ export default function PatientDetail() {
               animate={{ opacity: 1, y: 0 }}
               className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden"
             >
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-                  <thead className="text-xs uppercase bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
-                    <tr>
-                      <th className="px-6 py-4">{t("history_timestamp")}</th>
-                      <th className="px-6 py-4">{t("history_bpm")}</th>
-                      {patient.metrics.ikd && <th className="px-6 py-4">{t("history_ikd")}</th>}
-                      {patient.metrics.fvc && <th className="px-6 py-4">{t("history_fvc")}</th>}
-                      {patient.metrics.dwell && <th className="px-6 py-4">{t("history_dwell")}</th>}
-                      {patient.metrics.swallow && <th className="px-6 py-4">{t("history_swallow")}</th>}
-                      {patient.metrics.backspace !== undefined && <th className="px-6 py-4">{t("history_backspace")}</th>}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {patient.history.map((h, i) => (
-                      <tr key={i} className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                        <td className="px-6 py-4 font-mono text-gray-900 dark:text-white">{h.ts}</td>
-                        <td className="px-6 py-4">{h.bpm}</td>
-                        {h.ikd && <td className="px-6 py-4">{h.ikd}</td>}
-                        {h.fvc && <td className="px-6 py-4">{h.fvc}</td>}
-                        {h.dwell && <td className="px-6 py-4">{h.dwell}</td>}
-                        {h.swallow && <td className="px-6 py-4">{h.swallow}</td>}
-                        {h.backspace !== undefined && <td className="px-6 py-4">{h.backspace}</td>}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              {historyLoading ? (
+                <div className="flex items-center justify-center py-16">
+                  <Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" />
+                </div>
+              ) : (
+                <>
+                  {sessions.length > 60 && (
+                    <div className="px-6 py-3 bg-[#178BB5]/10 text-[#178BB5] text-sm font-medium border-b border-[#178BB5]/20">
+                      {lang === "es"
+                        ? `Mostrando las 60 sesiones más recientes de ${sessions.length} registros totales`
+                        : `Showing 60 most recent sessions of ${sessions.length} total records`}
+                    </div>
+                  )}
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                      <thead className="text-xs uppercase bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+                        <tr>
+                          <th className="px-6 py-4">{t("history_timestamp")}</th>
+                          <th className="px-6 py-4">{t("history_bpm")}</th>
+                          {hasIkd && <th className="px-6 py-4">{t("history_ikd")}</th>}
+                          {hasFvc && <th className="px-6 py-4">{t("history_fvc")}</th>}
+                          {hasDwell && <th className="px-6 py-4">{t("history_dwell")}</th>}
+                          {hasSwallow && <th className="px-6 py-4">{t("history_swallow")}</th>}
+                          {hasBackspace && <th className="px-6 py-4">{t("history_backspace")}</th>}
+                          {hasNeuro && <th className="px-6 py-4">{t("metric_neuro")}</th>}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {displayHistory.map((h, i) => (
+                          <tr key={i} className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                            <td className="px-6 py-4 font-mono text-gray-900 dark:text-white text-xs">{h.timestampExacto}</td>
+                            <td className="px-6 py-4">{h.bpmPromedio?.toFixed(1) ?? "—"}</td>
+                            {hasIkd && <td className="px-6 py-4">{h.ikdMs?.toFixed(0) ?? "—"}</td>}
+                            {hasFvc && <td className="px-6 py-4">{h.fvcPercent?.toFixed(1) ?? "—"}</td>}
+                            {hasDwell && <td className="px-6 py-4">{h.dwellTimeMs?.toFixed(0) ?? "—"}</td>}
+                            {hasSwallow && <td className="px-6 py-4">{h.swallowEfficiency?.toFixed(1) ?? "—"}</td>}
+                            {hasBackspace && <td className="px-6 py-4">{h.backspaceRate?.toFixed(1) ?? "—"}</td>}
+                            {hasNeuro && <td className="px-6 py-4">{h.neurocognitivaScore?.toFixed(1) ?? "—"}</td>}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
             </motion.div>
           </TabsContent>
         </Tabs>

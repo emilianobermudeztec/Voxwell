@@ -1,14 +1,74 @@
-import { PATIENTS } from "@/data/patients";
+import { PATIENTS, PATIENT_ID_TO_KEY, timeAgo, bannerFromStatus } from "@/data/patients";
 import { PatientCard } from "@/components/PatientCard";
-import { Activity, Bell, Settings, ArrowLeft } from "lucide-react";
+import { Activity, Bell, Settings, ArrowLeft, RefreshCw, WifiOff } from "lucide-react";
 import { Link } from "wouter";
 import { useApp } from "@/contexts/AppContext";
 import { useT } from "@/lib/i18n";
 import { AppControls } from "@/components/AppControls";
+import { usePatients } from "@/hooks/useLiveData";
 
 export default function ClinicalPortal() {
   const { lang } = useApp();
   const t = useT(lang);
+  const { data: apiPatients, isFetching, isError, dataUpdatedAt } = usePatients();
+
+  const syncLabel = dataUpdatedAt
+    ? timeAgo(new Date(dataUpdatedAt).toISOString(), lang)
+    : null;
+
+  const syncBanner = (() => {
+    if (isError)
+      return {
+        dot: "bg-red-500",
+        text: lang === "es" ? "Sin conexión con Google Sheets" : "No connection to Google Sheets",
+        bar: "bg-red-500/10 border-b border-red-500/20 text-red-400",
+        icon: <WifiOff className="w-4 h-4" />,
+      };
+    if (isFetching)
+      return {
+        dot: "bg-amber-400 animate-pulse",
+        text: lang === "es" ? "Sincronizando datos..." : "Syncing data...",
+        bar: "bg-amber-500/10 border-b border-amber-500/20 text-amber-400",
+        icon: <RefreshCw className="w-4 h-4 animate-spin" />,
+      };
+    return {
+      dot: "bg-emerald-500 animate-pulse",
+      text: syncLabel
+        ? lang === "es"
+          ? `Datos sincronizados · Actualizado ${syncLabel}`
+          : `Data synced · Updated ${syncLabel}`
+        : t("sync_status"),
+      bar: "bg-[#178BB5]/10 border-b border-[#178BB5]/20 text-[#178BB5]",
+      icon: null as React.ReactNode,
+    };
+  })();
+
+  const patientList = (() => {
+    if (!apiPatients || apiPatients.length === 0) {
+      return Object.entries(PATIENTS).map(([key, p]) => ({
+        key,
+        id: p.id,
+        name: p.name,
+        tipo: p.tipo,
+        metodo: p.metodo,
+        status: "—",
+        avatarColor: p.avatarColor,
+      }));
+    }
+    return apiPatients.map((ap) => {
+      const key = PATIENT_ID_TO_KEY[ap.idPaciente] ?? ap.idPaciente.toLowerCase();
+      const staticP = PATIENTS[key];
+      return {
+        key,
+        id: ap.idPaciente,
+        name: ap.nombre,
+        tipo: ap.tipoEla,
+        metodo: ap.metodoEntrada,
+        status: ap.estatusActual,
+        avatarColor: staticP?.avatarColor ?? ("gray" as const),
+      };
+    });
+  })();
 
   return (
     <div className="min-h-[100dvh] w-full bg-gray-50 dark:bg-[#0F1623] transition-colors duration-300 pb-12">
@@ -36,9 +96,9 @@ export default function ClinicalPortal() {
         </div>
       </header>
 
-      <div className="bg-[#178BB5]/10 border-b border-[#178BB5]/20 px-6 py-2 flex items-center justify-center gap-2 text-sm text-[#178BB5] font-medium">
-        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-        {t("sync_status")}
+      <div className={`${syncBanner.bar} px-6 py-2 flex items-center justify-center gap-2 text-sm font-medium`}>
+        {syncBanner.icon ?? <div className={`w-2 h-2 rounded-full ${syncBanner.dot}`} />}
+        {syncBanner.text}
       </div>
 
       <main className="max-w-7xl mx-auto px-6 py-8">
@@ -57,8 +117,17 @@ export default function ClinicalPortal() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {(Object.entries(PATIENTS) as [string, typeof PATIENTS[keyof typeof PATIENTS]][]).map(([key, patient]) => (
-            <PatientCard key={patient.id} patientKey={key} {...patient} />
+          {patientList.map((p) => (
+            <PatientCard
+              key={p.id}
+              patientKey={p.key}
+              id={p.id}
+              name={p.name}
+              tipo={p.tipo}
+              metodo={p.metodo}
+              status={p.status}
+              avatarColor={p.avatarColor}
+            />
           ))}
         </div>
       </main>

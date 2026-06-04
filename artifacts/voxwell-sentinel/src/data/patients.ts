@@ -1,179 +1,318 @@
-export const PATIENTS = {
+import type { ClinicalSession } from "@workspace/api-client-react";
+
+export const PATIENT_KEY_TO_ID: Record<string, string> = {
+  carlos: "PT-001",
+  elena: "PT-002",
+  sofia: "PT-003",
+  control: "PT-004",
+};
+
+export const PATIENT_ID_TO_KEY: Record<string, string> = {
+  "PT-001": "carlos",
+  "PT-002": "elena",
+  "PT-003": "sofia",
+  "PT-004": "control",
+};
+
+export type DashboardType = "pulmonology" | "gastro" | "neuro" | "baseline";
+
+export interface PatientStatic {
+  id: string;
+  name: string;
+  tipo: string;
+  metodo: string;
+  avatarColor: "blue" | "teal" | "purple" | "gray";
+  dashboardType: DashboardType;
+  dashboardTitle: string;
+  dashboardDesc: string;
+  ocean: {
+    openness: number;
+    conscientiousness: number;
+    extraversion: number;
+    agreeableness: number;
+    neuroticism: number;
+  };
+  dialogues: { ts: string; text: string; inference: string }[];
+}
+
+export const PATIENTS: Record<string, PatientStatic> = {
   carlos: {
-    id: "PT-001", name: "Carlos A.", tipo: "ELA Espinal", metodo: "Tecleo",
-    status: "Alerta",
+    id: "PT-001",
+    name: "Carlos A.",
+    tipo: "ELA Espinal",
+    metodo: "Tecleo",
     avatarColor: "blue",
-    metrics: { bpm: 105, ikd: 850, fvc: 52 },
-    sessions: [
-      { label: "S1", ikd: 310, fvc: 68, bpm: 78 },
-      { label: "S2", ikd: 320, fvc: 66, bpm: 80 },
-      { label: "S3", ikd: 350, fvc: 64, bpm: 82 },
-      { label: "S4", ikd: 380, fvc: 62, bpm: 85 },
-      { label: "S5", ikd: 420, fvc: 60, bpm: 88 },
-      { label: "S6", ikd: 480, fvc: 58, bpm: 92 },
-      { label: "S7", ikd: 560, fvc: 56, bpm: 95 },
-      { label: "S8", ikd: 640, fvc: 55, bpm: 98 },
-      { label: "S9", ikd: 720, fvc: 54, bpm: 100 },
-      { label: "S10", ikd: 780, fvc: 53, bpm: 102 },
-      { label: "S11", ikd: 830, fvc: 52, bpm: 104 },
-      { label: "S12", ikd: 850, fvc: 52, bpm: 105 },
-    ],
-    history: [
-      { ts: "2024-06-03 18:45", bpm: 105, ikd: 850, fvc: 52 },
-      { ts: "2024-06-03 15:20", bpm: 98, ikd: 680, fvc: 55 },
-      { ts: "2024-06-02 09:10", bpm: 82, ikd: 320, fvc: 62 },
-    ],
     dashboardType: "pulmonology",
     dashboardTitle: "Dashboard Neumología",
-    dashboardDesc: "IKD_ms (↑850ms) vs FVC_Percent (↓52%) · Doble eje temporal — fatiga física → declive respiratorio",
-    caretakerStatus: "Alerta",
-    caretakerBanner: "yellow",
-    recommendation: "⚠️ DESCANSO OBLIGATORIO: Carlos está muy cansado físicamente. Ayúdalo a recostarse y pausa cualquier actividad que requiera esfuerzo con las manos o la escritura.",
-    signals: [
-      { icon: "keyboard", text: "Está tardando mucho más de lo normal para escribir" },
-      { icon: "heart", text: "Su corazón está latiendo más rápido — señal de estrés" },
-      { icon: "wind", text: "Su capacidad de respirar está por debajo de lo ideal hoy" },
-    ],
-    ocean: { openness: 68, conscientiousness: 72, extraversion: 45, agreeableness: 80, neuroticism: 55 },
+    dashboardDesc:
+      "IKD_ms (fatiga motriz) vs FVC_Percent (capacidad pulmonar) — doble eje temporal",
+    ocean: {
+      openness: 68,
+      conscientiousness: 72,
+      extraversion: 45,
+      agreeableness: 80,
+      neuroticism: 55,
+    },
     dialogues: [
-      { ts: "2024-06-03 14:20", text: "Hoy me cansé más rápido que ayer. No quiero preocupar a mi familia.", inference: "Alta Agreeableness + Fatiga" },
-      { ts: "2024-06-02 10:00", text: "Intento seguir mis rutinas pero cada día cuesta más.", inference: "Alta Conscientiousness + Estrés" },
+      {
+        ts: "2024-06-23 19:32",
+        text: "Hoy me cansé más rápido que ayer. No quiero preocupar a mi familia.",
+        inference: "Alta Agreeableness + Fatiga",
+      },
+      {
+        ts: "2024-06-21 17:58",
+        text: "Intento seguir mis rutinas pero cada día cuesta más.",
+        inference: "Alta Conscientiousness + Estrés",
+      },
     ],
   },
   elena: {
-    id: "PT-002", name: "Elena M.", tipo: "ELA Bulbar", metodo: "Eye-Tracking",
-    status: "Crítico",
+    id: "PT-002",
+    name: "Elena M.",
+    tipo: "ELA Bulbar",
+    metodo: "Eye-Tracking",
     avatarColor: "teal",
-    metrics: { bpm: 112, dwell: 2400, swallow: 38 },
-    sessions: [
-      { label: "S1", swallow: 72, dwell: 800, bpm: 80 },
-      { label: "S2", swallow: 70, dwell: 900, bpm: 82 },
-      { label: "S3", swallow: 67, dwell: 1000, bpm: 84 },
-      { label: "S4", swallow: 63, dwell: 1100, bpm: 86 },
-      { label: "S5", swallow: 58, dwell: 1300, bpm: 88 },
-      { label: "S6", swallow: 53, dwell: 1500, bpm: 92 },
-      { label: "S7", swallow: 48, dwell: 1700, bpm: 96 },
-      { label: "S8", swallow: 44, dwell: 1900, bpm: 100 },
-      { label: "S9", swallow: 42, dwell: 2100, bpm: 105 },
-      { label: "S10", swallow: 40, dwell: 2200, bpm: 108 },
-      { label: "S11", swallow: 39, dwell: 2350, bpm: 110 },
-      { label: "S12", swallow: 38, dwell: 2400, bpm: 112 },
-    ],
-    history: [
-      { ts: "2024-06-03 19:00", bpm: 112, dwell: 2400, swallow: 38 },
-      { ts: "2024-06-03 14:30", bpm: 101, dwell: 1800, swallow: 45 },
-      { ts: "2024-06-02 10:00", bpm: 88, dwell: 1100, swallow: 61 },
-    ],
     dashboardType: "gastro",
     dashboardTitle: "Dashboard Gastroenterología",
-    dashboardDesc: "Swallow_Efficiency (↓38%) · Gauge + degradación deglución — riesgo crítico de ahogo",
-    caretakerStatus: "Crítico",
-    caretakerBanner: "red",
-    recommendation: "🚨 ALIMENTACIÓN HOY: Preparar comida únicamente en puré espeso. Alto riesgo de ahogo por cansancio muscular. No dar líquidos sin espesante.",
-    signals: [
-      { icon: "eye", text: "Sus ojos muestran señales de cansancio extremo — las pausas son largas" },
-      { icon: "droplets", text: "Tiene dificultad para tragar — hoy más que ayer" },
-      { icon: "utensils", text: "Solo alimentos muy suaves y espesos — nada sólido ni líquido sin preparar" },
-    ],
-    ocean: { openness: 75, conscientiousness: 60, extraversion: 35, agreeableness: 90, neuroticism: 70 },
+    dashboardDesc:
+      "Swallow_Efficiency + Dwell_Time_ms — degradación deglución y carga cognitiva",
+    ocean: {
+      openness: 75,
+      conscientiousness: 60,
+      extraversion: 35,
+      agreeableness: 90,
+      neuroticism: 70,
+    },
     dialogues: [
-      { ts: "2024-06-03 12:00", text: "Me cuesta hablar con mi familia sobre lo que siento. Prefiero escribirlo.", inference: "Alta Agreeableness + Introversión" },
-      { ts: "2024-06-02 09:30", text: "Hoy el dispositivo respondió mejor. Me sentí escuchada.", inference: "Autoeficacia + Apertura" },
+      {
+        ts: "2024-06-21 17:45",
+        text: "Me cuesta hablar con mi familia sobre lo que siento. Prefiero escribirlo.",
+        inference: "Alta Agreeableness + Introversión",
+      },
+      {
+        ts: "2024-06-16 17:19",
+        text: "Hoy el dispositivo respondió mejor. Me sentí escuchada.",
+        inference: "Autoeficacia + Apertura",
+      },
     ],
   },
   sofia: {
-    id: "PT-003", name: "Sofía R.", tipo: "ELA Inicial", metodo: "Eye-Tracking RealEye",
-    status: "Alerta",
+    id: "PT-003",
+    name: "Sofía R.",
+    tipo: "ELA Inicial",
+    metodo: "Eye-Tracking RealEye",
     avatarColor: "purple",
-    metrics: { bpm: 95, dwell: 1200, backspace: 35, neuro: 78 },
-    benchmarkData: [
-      { session: "S1", realeye: 92, tobii: 96, irisbond: 94, light: "buena" },
-      { session: "S2", realeye: 90, tobii: 95, irisbond: 93, light: "buena" },
-      { session: "S3", realeye: 88, tobii: 95, irisbond: 93, light: "media" },
-      { session: "S4", realeye: 85, tobii: 95, irisbond: 93, light: "media" },
-      { session: "S5", realeye: 80, tobii: 94, irisbond: 92, light: "mala" },
-      { session: "S6", realeye: 74, tobii: 94, irisbond: 92, light: "mala" },
-      { session: "S7", realeye: 72, tobii: 94, irisbond: 91, light: "mala" },
-      { session: "S8", realeye: 68, tobii: 93, irisbond: 91, light: "mala" },
-      { session: "S9", realeye: 65, tobii: 93, irisbond: 91, light: "mala" },
-      { session: "S10", realeye: 63, tobii: 93, irisbond: 91, light: "mala" },
-      { session: "S11", realeye: 62, tobii: 93, irisbond: 91, light: "mala" },
-      { session: "S12", realeye: 60, tobii: 93, irisbond: 91, light: "mala" },
-    ],
-    sessions: [
-      { label: "S1", neuro: 91, backspace: 8, bpm: 72 },
-      { label: "S2", neuro: 90, backspace: 9, bpm: 73 },
-      { label: "S3", neuro: 89, backspace: 11, bpm: 75 },
-      { label: "S4", neuro: 88, backspace: 13, bpm: 77 },
-      { label: "S5", neuro: 86, backspace: 16, bpm: 79 },
-      { label: "S6", neuro: 84, backspace: 20, bpm: 82 },
-      { label: "S7", neuro: 83, backspace: 24, bpm: 85 },
-      { label: "S8", neuro: 81, backspace: 27, bpm: 88 },
-      { label: "S9", neuro: 80, backspace: 30, bpm: 90 },
-      { label: "S10", neuro: 79, backspace: 32, bpm: 92 },
-      { label: "S11", neuro: 78, backspace: 34, bpm: 94 },
-      { label: "S12", neuro: 78, backspace: 35, bpm: 95 },
-    ],
-    history: [
-      { ts: "2024-06-03 17:50", bpm: 95, backspace: 35, neuro: 78 },
-      { ts: "2024-06-03 12:10", bpm: 85, backspace: 18, neuro: 84 },
-      { ts: "2024-06-02 10:30", bpm: 75, backspace: 10, neuro: 91 },
-    ],
     dashboardType: "neuro",
     dashboardTitle: "Dashboard Neurocognitivo",
-    dashboardDesc: "Benchmark RealEye vs Tobii vs IrisBond — Scatter 4 cuadrantes · Precisión vs luz ambiental",
-    caretakerStatus: "Alerta",
-    caretakerBanner: "yellow",
-    recommendation: "💡 AMBIENTE: Revisar que la luz del cuarto donde está Sofía sea uniforme y no tenga reflejos. El dispositivo que usa para comunicarse necesita buena iluminación para funcionar bien.",
-    signals: [
-      { icon: "sun", text: "La luz del cuarto puede estar afectando su dispositivo de comunicación" },
-      { icon: "refresh-cw", text: "Está borrando más de lo normal — puede estar frustrada" },
-      { icon: "smile", text: "Su capacidad mental sigue bien — el problema es técnico, no de salud" },
-    ],
-    ocean: { openness: 85, conscientiousness: 70, extraversion: 60, agreeableness: 65, neuroticism: 45 },
+    dashboardDesc:
+      "Neurocognitiva_Score vs Backspace_Rate — capacidad mental preservada vs frustración cognitiva",
+    ocean: {
+      openness: 85,
+      conscientiousness: 70,
+      extraversion: 60,
+      agreeableness: 65,
+      neuroticism: 45,
+    },
     dialogues: [
-      { ts: "2024-06-03 15:30", text: "A veces la pantalla no me entiende y me desespero. Pero sé que es la luz.", inference: "Baja Neuroticism + Racionalización" },
-      { ts: "2024-06-02 11:00", text: "Hoy encontré una nueva forma de decir lo que pienso. Me siento bien.", inference: "Alta Openness + Autoeficacia" },
+      {
+        ts: "2024-06-23 17:43",
+        text: "A veces la pantalla no me entiende y me desespero. Pero sé que es la luz.",
+        inference: "Baja Neuroticism + Racionalización",
+      },
+      {
+        ts: "2024-06-21 14:27",
+        text: "Hoy encontré una nueva forma de decir lo que pienso. Me siento bien.",
+        inference: "Alta Openness + Autoeficacia",
+      },
     ],
   },
   control: {
-    id: "PT-004", name: "Paciente Control", tipo: "Control Ambulatorio", metodo: "Tecleo",
-    status: "Estable",
+    id: "PT-004",
+    name: "Paciente Control",
+    tipo: "Control Ambulatorio",
+    metodo: "Tecleo",
     avatarColor: "gray",
-    metrics: { bpm: 72, ikd: 310, backspace: 5, fvc: 88, neuro: 94 },
-    sessions: [
-      { label: "S1", ikd: 305, fvc: 89, bpm: 70 },
-      { label: "S2", ikd: 308, fvc: 89, bpm: 70 },
-      { label: "S3", ikd: 302, fvc: 88, bpm: 71 },
-      { label: "S4", ikd: 310, fvc: 89, bpm: 70 },
-      { label: "S5", ikd: 315, fvc: 90, bpm: 71 },
-      { label: "S6", ikd: 308, fvc: 89, bpm: 70 },
-      { label: "S7", ikd: 305, fvc: 88, bpm: 71 },
-      { label: "S8", ikd: 312, fvc: 89, bpm: 70 },
-      { label: "S9", ikd: 308, fvc: 88, bpm: 71 },
-      { label: "S10", ikd: 310, fvc: 88, bpm: 72 },
-      { label: "S11", ikd: 307, fvc: 88, bpm: 72 },
-      { label: "S12", ikd: 310, fvc: 88, bpm: 72 },
-    ],
-    history: [
-      { ts: "2024-06-03 16:00", bpm: 72, ikd: 310, fvc: 88 },
-      { ts: "2024-06-02 16:00", bpm: 70, ikd: 295, fvc: 89 },
-      { ts: "2024-06-01 16:00", bpm: 71, ikd: 308, fvc: 88 },
-    ],
     dashboardType: "baseline",
     dashboardTitle: "Dashboard Control — Línea Base",
-    dashboardDesc: "BPM estables · IKD nominal · Validación de umbrales de alerta",
-    caretakerStatus: "Estable",
-    caretakerBanner: "green",
-    recommendation: "✅ RUTINA NORMAL: Hoy todo está en orden. Sigue la rutina habitual. Puedes darle sus actividades normales sin restricciones adicionales.",
-    signals: [
-      { icon: "heart", text: "Su corazón está latiendo normalmente" },
-      { icon: "keyboard", text: "Está escribiendo a su velocidad habitual — sin problemas" },
-      { icon: "smile", text: "Sin señales de cansancio o estrés hoy" },
-    ],
-    ocean: { openness: 60, conscientiousness: 75, extraversion: 65, agreeableness: 70, neuroticism: 30 },
+    dashboardDesc:
+      "BPM estables · IKD nominal · FVC normal · Validación de umbrales de alerta",
+    ocean: {
+      openness: 60,
+      conscientiousness: 75,
+      extraversion: 65,
+      agreeableness: 70,
+      neuroticism: 30,
+    },
     dialogues: [
-      { ts: "2024-06-03 14:00", text: "Me siento bien hoy. Tomé mi medicación a tiempo.", inference: "Alta Conscientiousness + Estabilidad" },
+      {
+        ts: "2024-04-23 20:57",
+        text: "Me siento bien hoy. Tomé mi medicación a tiempo.",
+        inference: "Alta Conscientiousness + Estabilidad",
+      },
     ],
   },
 };
+
+export type PatientKey = keyof typeof PATIENTS;
+
+export function bannerFromStatus(status: string): "red" | "yellow" | "green" {
+  if (status === "Crítico") return "red";
+  if (status === "Alerta") return "yellow";
+  return "green";
+}
+
+export interface Signal {
+  icon: string;
+  text: string;
+}
+
+export function deriveSignals(
+  lastSession: ClinicalSession | undefined,
+  lang: "es" | "en",
+): Signal[] {
+  if (!lastSession) return [];
+  const signals: Signal[] = [];
+  const es = lang === "es";
+
+  if (lastSession.bpmPromedio !== undefined) {
+    if (lastSession.bpmPromedio > 100) {
+      signals.push({
+        icon: "heart",
+        text: es
+          ? `Su corazón está latiendo más rápido — ${lastSession.bpmPromedio.toFixed(0)} bpm (señal de estrés)`
+          : `Heart rate elevated — ${lastSession.bpmPromedio.toFixed(0)} bpm (stress signal)`,
+      });
+    } else {
+      signals.push({
+        icon: "heart",
+        text: es
+          ? `Ritmo cardíaco normal — ${lastSession.bpmPromedio.toFixed(0)} bpm`
+          : `Normal heart rate — ${lastSession.bpmPromedio.toFixed(0)} bpm`,
+      });
+    }
+  }
+
+  if (lastSession.ikdMs !== undefined) {
+    if (lastSession.ikdMs > 500) {
+      signals.push({
+        icon: "keyboard",
+        text: es
+          ? `Tardando más de lo normal para escribir — ${lastSession.ikdMs.toFixed(0)} ms entre teclas`
+          : `Typing slower than usual — ${lastSession.ikdMs.toFixed(0)} ms between keys`,
+      });
+    } else {
+      signals.push({
+        icon: "keyboard",
+        text: es
+          ? `Escribiendo a velocidad habitual — ${lastSession.ikdMs.toFixed(0)} ms`
+          : `Typing at normal speed — ${lastSession.ikdMs.toFixed(0)} ms`,
+      });
+    }
+  }
+
+  if (lastSession.fvcPercent !== undefined) {
+    if (lastSession.fvcPercent < 60) {
+      signals.push({
+        icon: "wind",
+        text: es
+          ? `Capacidad respiratoria por debajo de lo ideal — ${lastSession.fvcPercent.toFixed(0)}%`
+          : `Breathing capacity below ideal — ${lastSession.fvcPercent.toFixed(0)}%`,
+      });
+    } else {
+      signals.push({
+        icon: "wind",
+        text: es
+          ? `Respiración dentro del rango normal — ${lastSession.fvcPercent.toFixed(0)}%`
+          : `Breathing within normal range — ${lastSession.fvcPercent.toFixed(0)}%`,
+      });
+    }
+  }
+
+  if (lastSession.swallowEfficiency !== undefined) {
+    if (lastSession.swallowEfficiency < 50) {
+      signals.push({
+        icon: "droplets",
+        text: es
+          ? `Dificultad para tragar hoy — eficiencia ${lastSession.swallowEfficiency.toFixed(0)}%`
+          : `Swallowing difficulty today — ${lastSession.swallowEfficiency.toFixed(0)}%`,
+      });
+      signals.push({
+        icon: "utensils",
+        text: es
+          ? "Solo alimentos muy suaves y espesos — nada sólido ni líquido sin espesante"
+          : "Only soft/thick foods — no solids or unthickened liquids",
+      });
+    } else {
+      signals.push({
+        icon: "droplets",
+        text: es
+          ? `Deglución en parámetros aceptables — ${lastSession.swallowEfficiency.toFixed(0)}%`
+          : `Swallowing within acceptable range — ${lastSession.swallowEfficiency.toFixed(0)}%`,
+      });
+    }
+  }
+
+  if (lastSession.dwellTimeMs !== undefined) {
+    if (lastSession.dwellTimeMs > 2000) {
+      signals.push({
+        icon: "eye",
+        text: es
+          ? `Cansancio visual extremo — pausas de ${lastSession.dwellTimeMs.toFixed(0)} ms`
+          : `Extreme visual fatigue — ${lastSession.dwellTimeMs.toFixed(0)} ms dwell time`,
+      });
+    } else if (lastSession.dwellTimeMs > 1500) {
+      signals.push({
+        icon: "eye",
+        text: es
+          ? `Tiempo de fijación elevado — ${lastSession.dwellTimeMs.toFixed(0)} ms`
+          : `Elevated dwell time — ${lastSession.dwellTimeMs.toFixed(0)} ms`,
+      });
+    } else {
+      signals.push({
+        icon: "eye",
+        text: es
+          ? `Eye-tracking respondiendo bien — ${lastSession.dwellTimeMs.toFixed(0)} ms`
+          : `Eye-tracking responding well — ${lastSession.dwellTimeMs.toFixed(0)} ms`,
+      });
+    }
+  }
+
+  if (lastSession.backspaceRate !== undefined) {
+    if (lastSession.backspaceRate > 25) {
+      signals.push({
+        icon: "refresh-cw",
+        text: es
+          ? `Borrando más de lo normal — tasa ${lastSession.backspaceRate.toFixed(0)}% (posible frustración)`
+          : `Erasing more than usual — ${lastSession.backspaceRate.toFixed(0)}% rate`,
+      });
+    } else {
+      signals.push({
+        icon: "smile",
+        text: es
+          ? `Control del dispositivo bueno — backspace ${lastSession.backspaceRate.toFixed(0)}%`
+          : `Good device control — ${lastSession.backspaceRate.toFixed(0)}% backspace rate`,
+      });
+    }
+  }
+
+  return signals;
+}
+
+export function formatSessionDate(ts: string): string {
+  const d = new Date(ts.replace(" ", "T"));
+  if (isNaN(d.getTime())) return ts.slice(0, 10);
+  return d.toLocaleDateString("es-MX", { month: "short", day: "numeric" });
+}
+
+export function timeAgo(isoStr: string, lang: "es" | "en"): string {
+  const diff = Date.now() - new Date(isoStr).getTime();
+  const mins = Math.floor(diff / 60_000);
+  if (mins < 1) return lang === "es" ? "ahora mismo" : "just now";
+  if (mins < 60)
+    return lang === "es" ? `hace ${mins} min` : `${mins} min ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24)
+    return lang === "es" ? `hace ${hrs} h` : `${hrs} h ago`;
+  const days = Math.floor(hrs / 24);
+  return lang === "es" ? `hace ${days} d` : `${days} d ago`;
+}

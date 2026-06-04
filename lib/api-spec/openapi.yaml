@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: patients
+    description: Patient data from Google Sheets
 paths:
   /healthz:
     get:
@@ -24,6 +26,46 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /patients:
+    get:
+      operationId: getPatients
+      tags: [patients]
+      summary: List all patients
+      description: Returns patient profiles from Google Sheets Pacientes_Master tab
+      responses:
+        "200":
+          description: Patient list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Patient"
+
+  /patients/{id}/history:
+    get:
+      operationId: getPatientHistory
+      tags: [patients]
+      summary: Get clinical history for a patient
+      description: Returns longitudinal clinical session data ordered by timestamp ascending
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Patient ID e.g. PT-001
+      responses:
+        "200":
+          description: Clinical session history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClinicalSession"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +76,59 @@ components:
       required:
         - status
 
+    Patient:
+      type: object
+      properties:
+        idPaciente:
+          type: string
+        nombre:
+          type: string
+        tipoEla:
+          type: string
+        metodoEntrada:
+          type: string
+        estatusActual:
+          type: string
+        recomendacionCaretaker:
+          type: string
+        linkLookerStudio:
+          type: string
+        linkReplitPsicologia:
+          type: string
+        syncedAt:
+          type: string
+      required:
+        - idPaciente
+        - nombre
+        - tipoEla
+        - metodoEntrada
+        - estatusActual
+        - recomendacionCaretaker
+        - linkLookerStudio
+        - linkReplitPsicologia
+        - syncedAt
+
+    ClinicalSession:
+      type: object
+      properties:
+        timestampExacto:
+          type: string
+        idPaciente:
+          type: string
+        bpmPromedio:
+          type: number
+        ikdMs:
+          type: number
+        dwellTimeMs:
+          type: number
+        backspaceRate:
+          type: number
+        fvcPercent:
+          type: number
+        swallowEfficiency:
+          type: number
+        neurocognitivaScore:
+          type: number
+      required:
+        - timestampExacto
+        - idPaciente
