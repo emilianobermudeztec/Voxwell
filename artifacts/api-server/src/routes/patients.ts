@@ -87,79 +87,97 @@ function parseCSV(text: string): Record<string, string>[] {
   });
 }
 
-async function fetchMaster(): Promise<PatientRow[]> {
+async function fetchMaster(log?: { warn: (o: object, msg: string) => void }): Promise<PatientRow[]> {
   const now = Date.now();
   if (cache.master && now - cache.master.fetchedAt < CACHE_TTL_MS) {
     return cache.master.data;
   }
 
-  const url = `${SHEETS_BASE}&sheet=Pacientes_Master`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Sheets fetch failed: ${res.status}`);
-  const text = await res.text();
-  const rows = parseCSV(text);
+  try {
+    const url = `${SHEETS_BASE}&sheet=Pacientes_Master`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Sheets fetch failed: ${res.status}`);
+    const text = await res.text();
+    const rows = parseCSV(text);
 
-  const syncedAt = new Date().toISOString();
-  const data: PatientRow[] = rows.map((r) => ({
-    idPaciente: r["ID_Paciente"] ?? "",
-    nombre: r["Nombre"] ?? "",
-    tipoEla: r["Tipo_ELA"] ?? "",
-    metodoEntrada: r["Metodo_Entrada"] ?? "",
-    estatusActual: r["Estatus_Actual"] ?? "",
-    recomendacionCaretaker: r["Recomendacion_Humana_CareTaker"] ?? "",
-    linkLookerStudio: r["Link_Looker_Studio"] ?? "",
-    linkReplitPsicologia: r["Link_Replit_Psicologia"] ?? "",
-    syncedAt,
-  }));
+    const syncedAt = new Date().toISOString();
+    const data: PatientRow[] = rows.map((r) => ({
+      idPaciente: r["ID_Paciente"] ?? "",
+      nombre: r["Nombre"] ?? "",
+      tipoEla: r["Tipo_ELA"] ?? "",
+      metodoEntrada: r["Metodo_Entrada"] ?? "",
+      estatusActual: r["Estatus_Actual"] ?? "",
+      recomendacionCaretaker: r["Recomendacion_Humana_CareTaker"] ?? "",
+      linkLookerStudio: r["Link_Looker_Studio"] ?? "",
+      linkReplitPsicologia: r["Link_Replit_Psicologia"] ?? "",
+      syncedAt,
+    }));
 
-  cache.master = { data, fetchedAt: now };
-  return data;
+    cache.master = { data, fetchedAt: now };
+    return data;
+  } catch (err) {
+    if (cache.master) {
+      log?.warn({ err, staleAgeMs: now - cache.master.fetchedAt }, "Sheets unavailable — serving stale master cache");
+      return cache.master.data;
+    }
+    throw err;
+  }
 }
 
-async function fetchHistory(): Promise<SessionRow[]> {
+async function fetchHistory(log?: { warn: (o: object, msg: string) => void }): Promise<SessionRow[]> {
   const now = Date.now();
   if (cache.history && now - cache.history.fetchedAt < CACHE_TTL_MS) {
     return cache.history.data;
   }
 
-  const url = `${SHEETS_BASE}&sheet=Historico_Clinico`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Sheets history fetch failed: ${res.status}`);
-  const text = await res.text();
-  const rows = parseCSV(text);
+  try {
+    const url = `${SHEETS_BASE}&sheet=Historico_Clinico`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Sheets history fetch failed: ${res.status}`);
+    const text = await res.text();
+    const rows = parseCSV(text);
 
-  const data: SessionRow[] = rows
-    .map((r) => ({
-      timestampExacto: r["Timestamp_Exacto"] ?? "",
-      idPaciente: r["ID_Paciente"] ?? "",
-      bpmPromedio: parseNum(r["BPM_Promedio"]),
-      ikdMs: parseNum(r["IKD_ms"]),
-      dwellTimeMs: parseNum(r["Dwell_Time_ms"]),
-      backspaceRate: parseNum(r["Backspace_Rate"]),
-      fvcPercent: parseNum(r["FVC_Percent"]),
-      swallowEfficiency: parseNum(r["Swallow_Efficiency"]),
-      neurocognitivaScore: parseNum(r["Neurocognitiva_Score"]),
-    }))
-    .filter((r) => r.idPaciente && r.timestampExacto)
-    .sort((a, b) =>
-      a.timestampExacto < b.timestampExacto
-        ? -1
-        : a.timestampExacto > b.timestampExacto
-          ? 1
-          : 0,
-    );
+    const data: SessionRow[] = rows
+      .map((r) => ({
+        timestampExacto: r["Timestamp_Exacto"] ?? "",
+        idPaciente: r["ID_Paciente"] ?? "",
+        bpmPromedio: parseNum(r["BPM_Promedio"]),
+        ikdMs: parseNum(r["IKD_ms"]),
+        dwellTimeMs: parseNum(r["Dwell_Time_ms"]),
+        backspaceRate: parseNum(r["Backspace_Rate"]),
+        fvcPercent: parseNum(r["FVC_Percent"]),
+        swallowEfficiency: parseNum(r["Swallow_Efficiency"]),
+        neurocognitivaScore: parseNum(r["Neurocognitiva_Score"]),
+      }))
+      .filter((r) => r.idPaciente && r.timestampExacto)
+      .sort((a, b) =>
+        a.timestampExacto < b.timestampExacto
+          ? -1
+          : a.timestampExacto > b.timestampExacto
+            ? 1
+            : 0,
+      );
 
-  cache.history = { data, fetchedAt: now };
-  return data;
+    cache.history = { data, fetchedAt: now };
+    return data;
+  } catch (err) {
+    if (cache.history) {
+      log?.warn({ err, staleAgeMs: now - cache.history.fetchedAt }, "Sheets unavailable — serving stale history cache");
+      return cache.history.data;
+    }
+    throw err;
+  }
 }
 
 router.get("/patients", async (req, res) => {
   try {
-    const patients = await fetchMaster();
-    req.log.info({ count: patients.length }, "patients fetched");
+    const patients = await fetchMaster(req.log);
+    const stale = cache.master && Date.now() - cache.master.fetchedAt >= CACHE_TTL_MS;
+    req.log.info({ count: patients.length, stale: Boolean(stale) }, "patients fetched");
+    if (stale) res.setHeader("X-Cache-Stale", "true");
     res.json(patients);
   } catch (err) {
-    req.log.error({ err }, "failed to fetch patients");
+    req.log.error({ err }, "failed to fetch patients — no cached data available");
     res.status(502).json({ error: "Unable to reach Google Sheets" });
   }
 });
@@ -167,12 +185,14 @@ router.get("/patients", async (req, res) => {
 router.get("/patients/:id/history", async (req, res) => {
   const { id } = req.params;
   try {
-    const all = await fetchHistory();
+    const all = await fetchHistory(req.log);
     const filtered = all.filter((r) => r.idPaciente === id);
-    req.log.info({ patientId: id, count: filtered.length }, "history fetched");
+    const stale = cache.history && Date.now() - cache.history.fetchedAt >= CACHE_TTL_MS;
+    req.log.info({ patientId: id, count: filtered.length, stale: Boolean(stale) }, "history fetched");
+    if (stale) res.setHeader("X-Cache-Stale", "true");
     res.json(filtered);
   } catch (err) {
-    req.log.error({ err, patientId: id }, "failed to fetch history");
+    req.log.error({ err, patientId: id }, "failed to fetch history — no cached data available");
     res.status(502).json({ error: "Unable to reach Google Sheets" });
   }
 });

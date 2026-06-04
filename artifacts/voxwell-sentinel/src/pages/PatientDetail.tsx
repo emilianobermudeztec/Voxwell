@@ -1,6 +1,7 @@
 import { useParams, Link } from "wouter";
+import { useState } from "react";
 import { PATIENTS, PATIENT_KEY_TO_ID, formatSessionDate } from "@/data/patients";
-import { ArrowLeft, Heart, Wind, Keyboard, Brain, Clock, AlertTriangle, Loader2 } from "lucide-react";
+import { ArrowLeft, Heart, Wind, Keyboard, Brain, Clock, AlertTriangle, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MetricCard } from "@/components/MetricCard";
@@ -91,7 +92,11 @@ export default function PatientDetail() {
     }
   };
 
-  const displayHistory = [...sessions].reverse().slice(0, 60);
+  const PAGE_SIZE = 60;
+  const [historyPage, setHistoryPage] = useState(0);
+  const sortedHistory = [...sessions].reverse();
+  const totalPages = Math.ceil(sortedHistory.length / PAGE_SIZE);
+  const displayHistory = sortedHistory.slice(historyPage * PAGE_SIZE, (historyPage + 1) * PAGE_SIZE);
 
   const hasIkd = sessions.some((s) => s.ikdMs !== undefined);
   const hasFvc = sessions.some((s) => s.fvcPercent !== undefined);
@@ -262,13 +267,34 @@ export default function PatientDetail() {
                 </div>
               ) : (
                 <>
-                  {sessions.length > 60 && (
-                    <div className="px-6 py-3 bg-[#178BB5]/10 text-[#178BB5] text-sm font-medium border-b border-[#178BB5]/20">
+                  <div className="px-6 py-3 bg-[#178BB5]/10 text-[#178BB5] text-sm font-medium border-b border-[#178BB5]/20 flex items-center justify-between">
+                    <span>
                       {lang === "es"
-                        ? `Mostrando las 60 sesiones más recientes de ${sessions.length} registros totales`
-                        : `Showing 60 most recent sessions of ${sessions.length} total records`}
-                    </div>
-                  )}
+                        ? `${sessions.length} registros totales · Página ${historyPage + 1} de ${totalPages}`
+                        : `${sessions.length} total records · Page ${historyPage + 1} of ${totalPages}`}
+                    </span>
+                    {totalPages > 1 && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => setHistoryPage((p) => Math.max(0, p - 1))}
+                          disabled={historyPage === 0}
+                          className="p-1 rounded hover:bg-[#178BB5]/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                          aria-label="Previous page"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <span className="text-xs font-mono">{historyPage + 1}/{totalPages}</span>
+                        <button
+                          onClick={() => setHistoryPage((p) => Math.min(totalPages - 1, p + 1))}
+                          disabled={historyPage >= totalPages - 1}
+                          className="p-1 rounded hover:bg-[#178BB5]/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                          aria-label="Next page"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                       <thead className="text-xs uppercase bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
@@ -299,6 +325,31 @@ export default function PatientDetail() {
                       </tbody>
                     </table>
                   </div>
+                  {totalPages > 1 && (
+                    <div className="px-6 py-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-center gap-4 text-sm text-[#178BB5]">
+                      <button
+                        onClick={() => setHistoryPage((p) => Math.max(0, p - 1))}
+                        disabled={historyPage === 0}
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-[#178BB5]/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors font-medium"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                        {lang === "es" ? "Anterior" : "Previous"}
+                      </button>
+                      <span className="text-gray-400 text-xs font-mono">
+                        {lang === "es"
+                          ? `Sesiones ${historyPage * PAGE_SIZE + 1}–${Math.min((historyPage + 1) * PAGE_SIZE, sortedHistory.length)} de ${sortedHistory.length}`
+                          : `Sessions ${historyPage * PAGE_SIZE + 1}–${Math.min((historyPage + 1) * PAGE_SIZE, sortedHistory.length)} of ${sortedHistory.length}`}
+                      </span>
+                      <button
+                        onClick={() => setHistoryPage((p) => Math.min(totalPages - 1, p + 1))}
+                        disabled={historyPage >= totalPages - 1}
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-[#178BB5]/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors font-medium"
+                      >
+                        {lang === "es" ? "Siguiente" : "Next"}
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
                 </>
               )}
             </motion.div>

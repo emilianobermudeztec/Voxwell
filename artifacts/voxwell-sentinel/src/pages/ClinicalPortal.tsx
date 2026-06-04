@@ -12,9 +12,12 @@ export default function ClinicalPortal() {
   const t = useT(lang);
   const { data: apiPatients, isFetching, isError, dataUpdatedAt } = usePatients();
 
+  const STALE_WARNING_MS = 5 * 60 * 1000;
+  const syncAgeMs = dataUpdatedAt ? Date.now() - dataUpdatedAt : null;
   const syncLabel = dataUpdatedAt
     ? timeAgo(new Date(dataUpdatedAt).toISOString(), lang)
     : null;
+  const isStaleWarning = !isFetching && !isError && syncAgeMs !== null && syncAgeMs > STALE_WARNING_MS;
 
   const syncBanner = (() => {
     if (isError)
@@ -30,6 +33,15 @@ export default function ClinicalPortal() {
         text: lang === "es" ? "Sincronizando datos..." : "Syncing data...",
         bar: "bg-amber-500/10 border-b border-amber-500/20 text-amber-400",
         icon: <RefreshCw className="w-4 h-4 animate-spin" />,
+      };
+    if (isStaleWarning)
+      return {
+        dot: "bg-amber-400",
+        text: lang === "es"
+          ? `Datos pueden estar desactualizados · Última sincronización ${syncLabel}`
+          : `Data may be stale · Last synced ${syncLabel}`,
+        bar: "bg-amber-500/10 border-b border-amber-500/20 text-amber-500",
+        icon: null as React.ReactNode,
       };
     return {
       dot: "bg-emerald-500 animate-pulse",
