@@ -13,7 +13,6 @@ export default function Home() {
         </div>
         <p className="text-lg text-gray-600 dark:text-gray-400 font-medium">VoxSynth Lab · Monitoreo longitudinal ELA</p>
       </div>
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl w-full px-6">
         <Link href="/clinical" className="block focus:outline-none">
           <motion.div 
@@ -43,9 +42,8 @@ export default function Home() {
           </motion.div>
         </Link>
       </div>
-
       <div className="mt-16 text-center">
-        <p className="text-xs text-gray-400 dark:text-gray-600 font-medium tracking-wide uppercase">Sistema médico certificado · TecSalud</p>
+        <p className="text-xs text-gray-400 dark:text-gray-600 font-medium tracking-wide uppercase">Sistema médico </p>
       </div>
     </div>
   );
