@@ -83,17 +83,27 @@ components:
           type: string
         nombre:
           type: string
+        edad:
+          type: string
         tipoEla:
           type: string
         metodoEntrada:
           type: string
+        persona:
+          type: string
+        trajectory:
+          type: string
         estatusActual:
           type: string
+        especialidadAsignada:
+          type: string
+        oceanN:
+          type: number
+        oceanE:
+          type: number
+        oceanO:
+          type: number
         recomendacionCaretaker:
-          type: string
-        linkLookerStudio:
-          type: string
-        linkReplitPsicologia:
           type: string
         syncedAt:
           type: string
@@ -104,8 +114,6 @@ components:
         - metodoEntrada
         - estatusActual
         - recomendacionCaretaker
-        - linkLookerStudio
-        - linkReplitPsicologia
         - syncedAt
 
     ClinicalSession:
@@ -113,9 +121,25 @@ components:
       properties:
         timestampExacto:
           type: string
+        semana:
+          type: number
         idPaciente:
           type: string
+        etapa:
+          type: string
+        rolInterlocutor:
+          type: string
         bpmPromedio:
+          type: number
+        spo2Nocturna:
+          type: number
+        fvcPercent:
+          type: number
+        alsfrsRResp:
+          type: number
+        swallowEfficiency:
+          type: number
+        neurocognitivaScore:
           type: number
         ikdMs:
           type: number
@@ -123,11 +147,33 @@ components:
           type: number
         backspaceRate:
           type: number
-        fvcPercent:
+        blinkRatePm:
           type: number
-        swallowEfficiency:
+        eyeOpenBoxMs:
           type: number
-        neurocognitivaScore:
+        navLatencySec:
+          type: number
+        horasUsoDiario:
+          type: number
+        palabrasSesion:
+          type: number
+        silenciosNoResp:
+          type: number
+        pulsacionesEmerg:
+          type: number
+        eventosTos:
+          type: number
+        episodiosVoz:
+          type: number
+        nivelDolor:
+          type: number
+        phq9Proxy:
+          type: number
+        gad7Proxy:
+          type: number
+        scoreAlertaIA:
+          type: number
+        nivelUrgencia:
           type: number
       required:
         - timestampExacto

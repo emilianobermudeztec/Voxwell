@@ -24,12 +24,17 @@ export const HealthCheckResponse = zod.object({
 export const GetPatientsResponseItem = zod.object({
   "idPaciente": zod.string(),
   "nombre": zod.string(),
+  "edad": zod.string().optional(),
   "tipoEla": zod.string(),
   "metodoEntrada": zod.string(),
+  "persona": zod.string().optional(),
+  "trajectory": zod.string().optional(),
   "estatusActual": zod.string(),
+  "especialidadAsignada": zod.string().optional(),
+  "oceanN": zod.number().optional(),
+  "oceanE": zod.number().optional(),
+  "oceanO": zod.number().optional(),
   "recomendacionCaretaker": zod.string(),
-  "linkLookerStudio": zod.string(),
-  "linkReplitPsicologia": zod.string(),
   "syncedAt": zod.string()
 })
 export const GetPatientsResponse = zod.array(GetPatientsResponseItem)
@@ -45,14 +50,33 @@ export const GetPatientHistoryParams = zod.object({
 
 export const GetPatientHistoryResponseItem = zod.object({
   "timestampExacto": zod.string(),
+  "semana": zod.number().optional(),
   "idPaciente": zod.string(),
+  "etapa": zod.string().optional(),
+  "rolInterlocutor": zod.string().optional(),
   "bpmPromedio": zod.number().optional(),
+  "spo2Nocturna": zod.number().optional(),
+  "fvcPercent": zod.number().optional(),
+  "alsfrsRResp": zod.number().optional(),
+  "swallowEfficiency": zod.number().optional(),
+  "neurocognitivaScore": zod.number().optional(),
   "ikdMs": zod.number().optional(),
   "dwellTimeMs": zod.number().optional(),
   "backspaceRate": zod.number().optional(),
-  "fvcPercent": zod.number().optional(),
-  "swallowEfficiency": zod.number().optional(),
-  "neurocognitivaScore": zod.number().optional()
+  "blinkRatePm": zod.number().optional(),
+  "eyeOpenBoxMs": zod.number().optional(),
+  "navLatencySec": zod.number().optional(),
+  "horasUsoDiario": zod.number().optional(),
+  "palabrasSesion": zod.number().optional(),
+  "silenciosNoResp": zod.number().optional(),
+  "pulsacionesEmerg": zod.number().optional(),
+  "eventosTos": zod.number().optional(),
+  "episodiosVoz": zod.number().optional(),
+  "nivelDolor": zod.number().optional(),
+  "phq9Proxy": zod.number().optional(),
+  "gad7Proxy": zod.number().optional(),
+  "scoreAlertaIA": zod.number().optional(),
+  "nivelUrgencia": zod.number().optional()
 })
 export const GetPatientHistoryResponse = zod.array(GetPatientHistoryResponseItem)
 

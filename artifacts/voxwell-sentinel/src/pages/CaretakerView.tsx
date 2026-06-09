@@ -1,10 +1,119 @@
 import { useParams, Link } from "wouter";
-import { PATIENTS, PATIENT_KEY_TO_ID, bannerFromStatus, deriveSignals } from "@/data/patients";
+import { PATIENTS, PATIENT_KEY_TO_ID } from "@/data/patients";
 import { ArrowLeft, Phone, Keyboard, Heart, Wind, Eye, Droplets, Utensils, Sun, RefreshCw, Smile, Loader2 } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 import { useT } from "@/lib/i18n";
 import { AppControls } from "@/components/AppControls";
 import { usePatients, usePatientHistory } from "@/hooks/useLiveData";
+import type { ClinicalSession } from "@workspace/api-client-react";
+
+// ── Inline helpers (previously exported from patients.ts) ──────────────────
+
+function bannerFromStatus(status: string): "red" | "yellow" | "green" | "gray" {
+  if (status === "Crítico") return "red";
+  if (status === "Alerta") return "yellow";
+  if (status === "Estable") return "green";
+  return "gray";
+}
+
+interface Signal {
+  icon: string;
+  text: string;
+}
+
+function deriveSignals(session: ClinicalSession | undefined, lang: string): Signal[] {
+  if (!session) return [];
+  const es = lang === "es";
+  const signals: Signal[] = [];
+
+  if (session.bpmPromedio != null) {
+    const bpm = session.bpmPromedio;
+    signals.push({
+      icon: "heart",
+      text: es
+        ? bpm > 100
+          ? `Ritmo cardíaco elevado: ${bpm.toFixed(0)} bpm — promover descanso`
+          : `Ritmo cardíaco estable: ${bpm.toFixed(0)} bpm`
+        : bpm > 100
+          ? `Heart rate elevated: ${bpm.toFixed(0)} bpm — encourage rest`
+          : `Heart rate stable: ${bpm.toFixed(0)} bpm`,
+    });
+  }
+
+  if (session.spo2Nocturna != null) {
+    const spo2 = session.spo2Nocturna;
+    signals.push({
+      icon: "wind",
+      text: es
+        ? spo2 < 92
+          ? `⚠️ Oxigenación nocturna baja: ${spo2.toFixed(0)}% — revisar ventilación`
+          : `Oxigenación nocturna: ${spo2.toFixed(0)}% — dentro del rango normal`
+        : spo2 < 92
+          ? `⚠️ Night oxygen low: ${spo2.toFixed(0)}% — check ventilation`
+          : `Night oxygen: ${spo2.toFixed(0)}% — within normal range`,
+    });
+  }
+
+  if (session.swallowEfficiency != null) {
+    const sw = session.swallowEfficiency;
+    signals.push({
+      icon: "utensils",
+      text: es
+        ? sw < 55
+          ? `🚨 Deglución crítica: ${sw.toFixed(0)}% — solo purés espesos`
+          : `Deglución: ${sw.toFixed(0)}% — mantener dieta adaptada`
+        : sw < 55
+          ? `🚨 Swallowing critical: ${sw.toFixed(0)}% — pureed food only`
+          : `Swallowing: ${sw.toFixed(0)}% — maintain adapted diet`,
+    });
+  }
+
+  if (session.dwellTimeMs != null) {
+    const dwell = session.dwellTimeMs;
+    signals.push({
+      icon: "eye",
+      text: es
+        ? dwell > 1500
+          ? `Fatiga ocular detectada: ${dwell.toFixed(0)} ms de fijación — máx 8 min sesión`
+          : `Eye-tracking activo: ${dwell.toFixed(0)} ms — uso normal`
+        : dwell > 1500
+          ? `Eye fatigue detected: ${dwell.toFixed(0)} ms dwell — max 8 min session`
+          : `Eye-tracking active: ${dwell.toFixed(0)} ms — normal use`,
+    });
+  }
+
+  if (session.ikdMs != null) {
+    const ikd = session.ikdMs;
+    signals.push({
+      icon: "keyboard",
+      text: es
+        ? ikd > 500
+          ? `Tecleo lento: ${ikd.toFixed(0)} ms entre teclas — considerar descanso motor`
+          : `Velocidad de tecleo: ${ikd.toFixed(0)} ms — estable`
+        : ikd > 500
+          ? `Typing slow: ${ikd.toFixed(0)} ms/key — consider motor rest`
+          : `Typing speed: ${ikd.toFixed(0)} ms — stable`,
+    });
+  }
+
+  if (session.backspaceRate != null) {
+    const br = session.backspaceRate * 100;
+    signals.push({
+      icon: "keyboard",
+      text: es
+        ? br > 25
+          ? `⚠️ Frustración digital alta: ${br.toFixed(0)}% borrado — activar teclado predictivo`
+          : `Tasa de borrado: ${br.toFixed(0)}% — dentro de rango aceptable`
+        : br > 25
+          ? `⚠️ High frustration: ${br.toFixed(0)}% backspace — enable predictive keyboard`
+          : `Backspace rate: ${br.toFixed(0)}% — within acceptable range`,
+    });
+  }
+
+  return signals;
+}
+
+// ── Component ──────────────────────────────────────────────────────────────
 
 export default function CaretakerView() {
   const { patientId } = useParams();
@@ -106,7 +215,7 @@ export default function CaretakerView() {
             </div>
           ) : (
             <div className="flex flex-col gap-6">
-              {signals.map((signal, idx) => (
+              {signals.map((signal: Signal, idx: number) => (
                 <div key={idx} className="flex items-center gap-8 bg-gray-50 dark:bg-[#1f1710] rounded-2xl p-8 border border-gray-100 dark:border-orange-900/20" data-testid={`signal-item-${idx}`}>
                   <div className="bg-white dark:bg-[#2a1e12] p-4 rounded-xl shadow-sm">
                     {renderIcon(signal.icon)}

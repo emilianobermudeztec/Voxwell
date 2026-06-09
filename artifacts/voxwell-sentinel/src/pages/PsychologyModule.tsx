@@ -10,7 +10,7 @@ import { AppControls } from "@/components/AppControls";
 export default function PsychologyModule() {
   const { lang } = useApp();
   const t = useT(lang);
-  const patient = PATIENTS.elena;
+  const patient = PATIENTS.mariana;
 
   return (
     <div className="min-h-[100dvh] w-full bg-gray-50 dark:bg-[#0F1623] text-gray-900 dark:text-white pb-12 transition-colors duration-300">

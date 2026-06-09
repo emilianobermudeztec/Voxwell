@@ -9,11 +9,16 @@
 export interface Patient {
   idPaciente: string;
   nombre: string;
+  edad?: string;
   tipoEla: string;
   metodoEntrada: string;
+  persona?: string;
+  trajectory?: string;
   estatusActual: string;
+  especialidadAsignada?: string;
+  oceanN?: number;
+  oceanE?: number;
+  oceanO?: number;
   recomendacionCaretaker: string;
-  linkLookerStudio: string;
-  linkReplitPsicologia: string;
   syncedAt: string;
 }

@@ -1,0 +1,44 @@
+Actúa como un Desarrollador Full-Stack de Telemedicina y Científico de Datos Clínicos. Nuestro proyecto se llama VoxWell Sentinel, un software enfocado en pacientes con Esclerosis Lateral Amiotrófica (ELA). 
+
+Tengo dos fuentes de datos de entrada en mi entorno de Replit:
+1. `VoxWell_Sentinel_Longitudinal_v3.xlsx` (Histórico longitudinal de 28 semanas × 5 pacientes, con variables clínicas como SpO2_Nocturna, FVC_Percent, BPM_Promedio, Dwell_Time_ms, IKD_ms, Backspace_Rate, etc.).
+2. `simulations.json` (Conversaciones divididas en Baseline, Midpoint y Final Stage).
+
+Necesito un script de Python (usando Pandas y SQLite/JSON) que procese e integre estas fuentes, modelando la lógica del backend para habilitar cuatro componentes clave de la experiencia de usuario (UX) en nuestros tableros. Escribe el código completo con las siguientes funciones:
+
+---
+
+### 1. MODELADO DE VARIANZA ASÍNCRONA (Data Gaps de Fatiga)
+El profesor exige ver la varianza entre mediciones continuas y discontinuas debido al cansancio o abandono del paciente. Diseña una función en el script que:
+- Mantenga a PT-004 (Marcus - Control) con captura de datos 100% continua (sin vacíos) durante las 28 semanas.
+- Para PT-003 (Marco Rossi - Perfil: fatigue_dominant) y PT-002 (Mariana - Bulbar), introduzca "Data Gaps" simulando la realidad clínica de la ELA:
+  * Semanas 1-8 (Baseline): Datos continuos (0% vacíos).
+  * Semanas 9-18 (Midpoint): Genera aleatoriamente un 40% de valores nulos (NaN/None) en variables críticas (Capacidad Pulmonar 'FVC_Percent', 'BPM_Promedio', 'Dwell_Time_ms').
+  * Semanas 19-28 (Final Stage): Incrementa los nulos al 80% en esas columnas.
+- Genera una métrica calculada por semana llamada `Indice_Adherencia_Lectura` (de 0.0 a 1.0), que cuente cuántas celdas del bloque biomédico se completaron con éxito. Esto permitirá graficar en el Dashboard la caída de la retención por fatiga ocular o motora.
+
+---
+
+### 2. BACKEND PARA VISTA MÓVIL (Caregiver Mobile-First & No Digitalizado)
+Para motivar a cuidadores o familiares que no son tecnológicos y no les interesan las gráficas complejas, el backend debe procesar los datos de la semana actual y transformarlos en respuestas humanas, sencillas y accionables. Crea una función que tome la última semana registrada de un paciente y genere un diccionario JSON con la siguiente estructura limpia:
+- `Estado_General_Familiar`: Un string amigable (ej: "Hoy el ritmo cardíaco de tu papá estuvo un poco alto en la tarde, pero su oxigenación nocturna sigue estable en 95%").
+- `Checklist_Visual_Acciones`: Una lista de 3 tareas clave basadas en sus síntomas de esa semana.
+  * Si `Swallow_Efficiency` < 0.55 (Mariana PT-002) -> ["Servir alimentos únicamente licuados o purés espesos", "Agregar espesante a los líquidos", "Mantener la postura erguida 30 min después de comer"].
+  * Si `Backspace_Rate` > 0.25 (Derek/Mirjana PT-005 por frustración digital) -> ["Activar el teclado predictivo VoxWell de un solo click", "Margaret: asistir en la calibración física de la tablet"].
+  * Si `Eventos_Tos` >= 4 -> ["Realizar ejercicios de fisioterapia pulmonar matutina", "Tener el equipo de succión listo cerca de la cama"].
+
+---
+
+### 3. CHATBOT CONSULTOR PARA EL CUIDADOR (Engine RAG Simulado)
+Crea una función llamada `consultar_chatbot_cuidador(id_paciente, pregunta_texto)`. Esta función simulará un chatbot inteligente que cruza el texto de las conversaciones de `simulations.json` con los datos clínicos duros.
+- Si el usuario pregunta "¿Cómo va el paciente?" o "¿Cómo se siente?", el bot debe buscar la etapa de la semana actual en el dataframe, extraer el fragmento correspondiente de `Ultimo_Mensaje_Texto` y el score psicológico (`PHQ9_Proxy` o `GAD7_Proxy`) para responder de forma empática: "Físicamente sus indicadores respiratorios muestran [X]% de capacidad. Sin embargo, en sus mensajes de esta semana detectamos frustración cuando interactúa con [Rol_Interlocutor]. Te sugerimos darle un espacio de descanso".
+
+---
+
+### 4. HOME CLINICO PARA DOCTORES (Triage Automático con Pop-ups & Quick Click)
+Para optimizar el tiempo del médico en su pantalla de escritorio, diseña una función que ordene a los 5 pacientes en un "Ranking de Triage de Emergencia".
+- La prioridad se calculará con base en el `Nivel_Urgencia` (1 a 3) y el `Score_Alerta_IA` (0 a 100).
+- El backend debe devolver los top 2 pacientes con mayor riesgo activo en formato de bandera para levantar un "Pop-up de Quick Click" en la pantalla de inicio del doctor.
+- Cada registro del Pop-up debe incluir: `ID_Paciente`, `Nombre`, `Razón_Alerta` (ej: "FVC cayó a 48% y detectamos palabras de pánico por ahogo"), `Especialidad_Interconsulta` y un string `Payload_Quick_Click` que contenga la URL directa indexada a Looker Studio para abrir su expediente completo en un segundo.
+
+Genera el código limpio en Python utilizando buenas prácticas de Pandas, estructurando los outputs listos para ser consumidos por una API de Flask/FastAPI o integrados directamente en componentes visuales.

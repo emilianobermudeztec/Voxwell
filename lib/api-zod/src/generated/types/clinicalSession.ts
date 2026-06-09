@@ -8,12 +8,31 @@
 
 export interface ClinicalSession {
   timestampExacto: string;
+  semana?: number;
   idPaciente: string;
+  etapa?: string;
+  rolInterlocutor?: string;
   bpmPromedio?: number;
+  spo2Nocturna?: number;
+  fvcPercent?: number;
+  alsfrsRResp?: number;
+  swallowEfficiency?: number;
+  neurocognitivaScore?: number;
   ikdMs?: number;
   dwellTimeMs?: number;
   backspaceRate?: number;
-  fvcPercent?: number;
-  swallowEfficiency?: number;
-  neurocognitivaScore?: number;
+  blinkRatePm?: number;
+  eyeOpenBoxMs?: number;
+  navLatencySec?: number;
+  horasUsoDiario?: number;
+  palabrasSesion?: number;
+  silenciosNoResp?: number;
+  pulsacionesEmerg?: number;
+  eventosTos?: number;
+  episodiosVoz?: number;
+  nivelDolor?: number;
+  phq9Proxy?: number;
+  gad7Proxy?: number;
+  scoreAlertaIA?: number;
+  nivelUrgencia?: number;
 }

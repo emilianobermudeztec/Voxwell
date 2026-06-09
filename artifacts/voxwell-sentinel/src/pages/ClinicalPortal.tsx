@@ -1,4 +1,4 @@
-import { PATIENTS, PATIENT_ID_TO_KEY, timeAgo, bannerFromStatus } from "@/data/patients";
+import { PATIENTS, PATIENT_ID_TO_KEY } from "@/data/patients";
 import { PatientCard } from "@/components/PatientCard";
 import { Activity, Bell, Settings, ArrowLeft, RefreshCw, WifiOff } from "lucide-react";
 import { Link } from "wouter";
@@ -7,19 +7,38 @@ import { useT } from "@/lib/i18n";
 import { AppControls } from "@/components/AppControls";
 import { usePatients } from "@/hooks/useLiveData";
 
+const AVATAR_COLORS: Record<string, string> = {
+  layla: "rose",
+  mariana: "amber",
+  marco: "violet",
+  marcus: "emerald",
+  mirjana: "cyan",
+};
+
+function timeAgo(isoString: string, lang: string): string {
+  try {
+    const diffMs = Date.now() - new Date(isoString).getTime();
+    const diffMin = Math.floor(diffMs / 60000);
+    if (diffMin < 1) return lang === "es" ? "ahora mismo" : "just now";
+    if (diffMin < 60) return lang === "es" ? `hace ${diffMin} min` : `${diffMin}m ago`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return lang === "es" ? `hace ${diffHr}h` : `${diffHr}h ago`;
+    const diffDays = Math.floor(diffHr / 24);
+    return lang === "es" ? `hace ${diffDays}d` : `${diffDays}d ago`;
+  } catch {
+    return "—";
+  }
+}
+
 export default function ClinicalPortal() {
   const { lang } = useApp();
   const t = useT(lang);
-  const { data: apiPatients, isFetching, isError, dataUpdatedAt } = usePatients();
+  const { data: apiPatients, isFetching, isError } = usePatients();
 
   const STALE_WARNING_MS = 5 * 60 * 1000;
-  // Use syncedAt from the server payload — it reflects the actual last Google Sheets fetch,
-  // not the HTTP response time. When backend serves stale cache, syncedAt stays old.
   const serverSyncedAt = apiPatients?.[0]?.syncedAt ?? null;
   const syncAgeMs = serverSyncedAt ? Date.now() - new Date(serverSyncedAt).getTime() : null;
-  const syncLabel = serverSyncedAt
-    ? timeAgo(serverSyncedAt, lang)
-    : null;
+  const syncLabel = serverSyncedAt ? timeAgo(serverSyncedAt, lang) : null;
   const isStaleWarning = !isFetching && !isError && syncAgeMs !== null && syncAgeMs > STALE_WARNING_MS;
 
   const syncBanner = (() => {
@@ -67,12 +86,11 @@ export default function ClinicalPortal() {
         tipo: p.tipo,
         metodo: p.metodo,
         status: "—",
-        avatarColor: p.avatarColor,
+        avatarColor: AVATAR_COLORS[key] ?? "gray",
       }));
     }
     return apiPatients.map((ap) => {
       const key = PATIENT_ID_TO_KEY[ap.idPaciente] ?? ap.idPaciente.toLowerCase();
-      const staticP = PATIENTS[key];
       return {
         key,
         id: ap.idPaciente,
@@ -80,7 +98,7 @@ export default function ClinicalPortal() {
         tipo: ap.tipoEla,
         metodo: ap.metodoEntrada,
         status: ap.estatusActual,
-        avatarColor: staticP?.avatarColor ?? ("gray" as const),
+        avatarColor: AVATAR_COLORS[key] ?? "gray",
       };
     });
   })();

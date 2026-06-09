@@ -1,7 +1,7 @@
 import { useParams, Link } from "wouter";
 import { useState } from "react";
-import { PATIENTS, PATIENT_KEY_TO_ID, formatSessionDate } from "@/data/patients";
-import { ArrowLeft, Heart, Wind, Keyboard, Brain, Clock, AlertTriangle, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
+import { PATIENTS, PATIENT_KEY_TO_ID, formatWeek } from "@/data/patients";
+import { ArrowLeft, Heart, Wind, Keyboard, Brain, Clock, AlertTriangle, Loader2, ChevronLeft, ChevronRight, Eye, Activity } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MetricCard } from "@/components/MetricCard";
@@ -9,6 +9,7 @@ import { PulmonologyChart } from "@/components/charts/PulmonologyChart";
 import { GastroChart } from "@/components/charts/GastroChart";
 import { NeuroChart } from "@/components/charts/NeuroChart";
 import { BaselineChart } from "@/components/charts/BaselineChart";
+import { DigitalChart } from "@/components/charts/DigitalChart";
 import { motion } from "framer-motion";
 import { useApp } from "@/contexts/AppContext";
 import { useT } from "@/lib/i18n";
@@ -42,36 +43,39 @@ export default function PatientDetail() {
   const sessions: ClinicalSession[] = history ?? [];
   const lastSession = sessions.length > 0 ? sessions[sessions.length - 1] : undefined;
 
-  const pulmoData = sessions
-    .filter((s) => s.ikdMs !== undefined || s.fvcPercent !== undefined)
-    .map((s) => ({
-      label: formatSessionDate(s.timestampExacto),
-      ikd: s.ikdMs,
-      fvc: s.fvcPercent,
-    }));
+  // ── Chart data transforms ────────────────────────────────────────────────
+  const pulmoData = sessions.map((s) => ({
+    label: formatWeek(s.semana),
+    ikd: s.ikdMs,
+    fvc: s.fvcPercent,
+  }));
 
-  const gastroData = sessions
-    .filter((s) => s.swallowEfficiency !== undefined)
-    .map((s) => ({
-      label: formatSessionDate(s.timestampExacto),
-      swallow: s.swallowEfficiency,
-      dwell: s.dwellTimeMs,
-    }));
+  const gastroData = sessions.map((s) => ({
+    label: formatWeek(s.semana),
+    swallow: s.swallowEfficiency,
+    dwell: s.dwellTimeMs,
+  }));
 
-  const neuroData = sessions
-    .filter((s) => s.neurocognitivaScore !== undefined && s.backspaceRate !== undefined)
-    .map((s) => ({
-      score: s.neurocognitivaScore as number,
-      backspace: s.backspaceRate as number,
-    }));
+  // Neuro (Marco - Eye-Tracking fatigue): include ALL sessions so NaN gaps
+  // render as visible breaks (connectNulls=false in NeuroChart).
+  const neuroData = sessions.map((s) => ({
+    semana: s.semana ?? 0,
+    dwell: s.dwellTimeMs ?? undefined,
+    blink: s.blinkRatePm ?? undefined,
+  }));
 
-  const baselineData = sessions
-    .filter((s) => s.ikdMs !== undefined || s.bpmPromedio !== undefined)
-    .map((s) => ({
-      label: formatSessionDate(s.timestampExacto),
-      ikd: s.ikdMs,
-      bpm: s.bpmPromedio,
-    }));
+  const baselineData = sessions.map((s) => ({
+    label: formatWeek(s.semana),
+    ikd: s.ikdMs,
+    bpm: s.bpmPromedio,
+  }));
+
+  // Digital (Mirjana - keyboard frustration): backspaceRate 0-1 → display as %
+  const digitalData = sessions.map((s) => ({
+    label: formatWeek(s.semana),
+    backspace: s.backspaceRate != null ? s.backspaceRate * 100 : undefined,
+    words: s.palabrasSesion ?? undefined,
+  }));
 
   const currentSwallow = lastSession?.swallowEfficiency ?? 0;
 
@@ -88,6 +92,7 @@ export default function PatientDetail() {
       case "gastro": return <GastroChart data={gastroData} currentSwallow={currentSwallow} />;
       case "neuro": return <NeuroChart data={neuroData} />;
       case "baseline": return <BaselineChart data={baselineData} />;
+      case "digital": return <DigitalChart data={digitalData} />;
       default: return null;
     }
   };
@@ -98,12 +103,15 @@ export default function PatientDetail() {
   const totalPages = Math.ceil(sortedHistory.length / PAGE_SIZE);
   const displayHistory = sortedHistory.slice(historyPage * PAGE_SIZE, (historyPage + 1) * PAGE_SIZE);
 
-  const hasIkd = sessions.some((s) => s.ikdMs !== undefined);
-  const hasFvc = sessions.some((s) => s.fvcPercent !== undefined);
-  const hasDwell = sessions.some((s) => s.dwellTimeMs !== undefined);
-  const hasSwallow = sessions.some((s) => s.swallowEfficiency !== undefined);
-  const hasBackspace = sessions.some((s) => s.backspaceRate !== undefined);
-  const hasNeuro = sessions.some((s) => s.neurocognitivaScore !== undefined);
+  const hasIkd = sessions.some((s) => s.ikdMs != null);
+  const hasFvc = sessions.some((s) => s.fvcPercent != null);
+  const hasDwell = sessions.some((s) => s.dwellTimeMs != null);
+  const hasSwallow = sessions.some((s) => s.swallowEfficiency != null);
+  const hasBackspace = sessions.some((s) => s.backspaceRate != null);
+  const hasNeuro = sessions.some((s) => s.neurocognitivaScore != null);
+  const hasSpo2 = sessions.some((s) => s.spo2Nocturna != null);
+  const hasPhq9 = sessions.some((s) => s.phq9Proxy != null);
+  const hasBlink = sessions.some((s) => s.blinkRatePm != null);
 
   return (
     <div className="min-h-[100dvh] w-full bg-gray-50 dark:bg-[#0F1623] text-gray-900 dark:text-white pb-12 transition-colors duration-300">
@@ -169,7 +177,7 @@ export default function PatientDetail() {
               animate={{ opacity: 1, y: 0 }}
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
             >
-              {lastSession?.bpmPromedio !== undefined && (
+              {lastSession?.bpmPromedio != null && (
                 <MetricCard
                   title={t("metric_bpm")}
                   value={Math.round(lastSession.bpmPromedio)}
@@ -178,7 +186,16 @@ export default function PatientDetail() {
                   trend={{ value: lastSession.bpmPromedio > 100 ? "↑ Elevado" : "Normal", isPositive: lastSession.bpmPromedio <= 100 }}
                 />
               )}
-              {lastSession?.ikdMs !== undefined && (
+              {lastSession?.spo2Nocturna != null && (
+                <MetricCard
+                  title="SpO₂ Nocturna"
+                  value={Math.round(lastSession.spo2Nocturna)}
+                  unit="%"
+                  icon={<Activity className="w-5 h-5 text-sky-400" />}
+                  trend={{ value: lastSession.spo2Nocturna < 92 ? "↓ Hipoxia" : "Normal", isPositive: lastSession.spo2Nocturna >= 92 }}
+                />
+              )}
+              {lastSession?.ikdMs != null && (
                 <MetricCard
                   title={t("metric_ikd")}
                   value={Math.round(lastSession.ikdMs)}
@@ -187,7 +204,7 @@ export default function PatientDetail() {
                   trend={{ value: lastSession.ikdMs > 500 ? "↑ Lento" : "Normal", isPositive: lastSession.ikdMs <= 500 }}
                 />
               )}
-              {lastSession?.fvcPercent !== undefined && (
+              {lastSession?.fvcPercent != null && (
                 <MetricCard
                   title={t("metric_fvc")}
                   value={Math.round(lastSession.fvcPercent)}
@@ -196,31 +213,58 @@ export default function PatientDetail() {
                   trend={{ value: lastSession.fvcPercent < 60 ? "↓ Bajo" : "Normal", isPositive: lastSession.fvcPercent >= 60 }}
                 />
               )}
-              {lastSession?.dwellTimeMs !== undefined && (
+              {lastSession?.dwellTimeMs != null && (
                 <MetricCard
                   title={t("metric_dwell")}
                   value={Math.round(lastSession.dwellTimeMs)}
                   unit="ms"
-                  icon={<Clock className="w-5 h-5 text-purple-500" />}
-                  trend={{ value: lastSession.dwellTimeMs > 2000 ? "↑ Elevado" : "Normal", isPositive: lastSession.dwellTimeMs <= 2000 }}
+                  icon={<Eye className="w-5 h-5 text-purple-500" />}
+                  trend={{ value: lastSession.dwellTimeMs > 2000 ? "↑ Fatiga ocular" : "Normal", isPositive: lastSession.dwellTimeMs <= 2000 }}
                 />
               )}
-              {lastSession?.swallowEfficiency !== undefined && (
+              {lastSession?.blinkRatePm != null && (
+                <MetricCard
+                  title="Blink Rate"
+                  value={Math.round(lastSession.blinkRatePm)}
+                  unit="/min"
+                  icon={<Eye className="w-5 h-5 text-cyan-400" />}
+                  trend={{ value: lastSession.blinkRatePm < 12 ? "↓ Fatiga severa" : "Normal", isPositive: lastSession.blinkRatePm >= 12 }}
+                />
+              )}
+              {lastSession?.swallowEfficiency != null && (
                 <MetricCard
                   title={t("metric_swallow")}
                   value={Math.round(lastSession.swallowEfficiency)}
                   unit="%"
                   icon={<AlertTriangle className="w-5 h-5 text-amber-500" />}
-                  trend={{ value: lastSession.swallowEfficiency < 50 ? "↓ Crítico" : "Normal", isPositive: lastSession.swallowEfficiency >= 50 }}
+                  trend={{ value: lastSession.swallowEfficiency < 55 ? "↓ Crítico" : "Normal", isPositive: lastSession.swallowEfficiency >= 55 }}
                 />
               )}
-              {lastSession?.neurocognitivaScore !== undefined && (
+              {lastSession?.neurocognitivaScore != null && (
                 <MetricCard
                   title={t("metric_neuro")}
                   value={Math.round(lastSession.neurocognitivaScore)}
                   unit="/100"
                   icon={<Brain className="w-5 h-5 text-indigo-500" />}
                   trend={{ value: lastSession.neurocognitivaScore >= 80 ? "Estable" : "↓ Atención", isPositive: lastSession.neurocognitivaScore >= 80 }}
+                />
+              )}
+              {lastSession?.backspaceRate != null && (
+                <MetricCard
+                  title="Backspace Rate"
+                  value={Math.round(lastSession.backspaceRate * 100)}
+                  unit="%"
+                  icon={<Clock className="w-5 h-5 text-red-400" />}
+                  trend={{ value: lastSession.backspaceRate > 0.25 ? "↑ Frustración" : "Normal", isPositive: lastSession.backspaceRate <= 0.25 }}
+                />
+              )}
+              {lastSession?.phq9Proxy != null && (
+                <MetricCard
+                  title="PHQ-9 Proxy"
+                  value={Math.round(lastSession.phq9Proxy)}
+                  unit="/27"
+                  icon={<Brain className="w-5 h-5 text-pink-400" />}
+                  trend={{ value: lastSession.phq9Proxy >= 15 ? "↑ Severo" : lastSession.phq9Proxy >= 10 ? "Moderado" : "Leve", isPositive: lastSession.phq9Proxy < 10 }}
                 />
               )}
               {!lastSession && historyLoading && (
@@ -299,27 +343,35 @@ export default function PatientDetail() {
                     <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                       <thead className="text-xs uppercase bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
                         <tr>
-                          <th className="px-6 py-4">{t("history_timestamp")}</th>
-                          <th className="px-6 py-4">{t("history_bpm")}</th>
-                          {hasIkd && <th className="px-6 py-4">{t("history_ikd")}</th>}
-                          {hasFvc && <th className="px-6 py-4">{t("history_fvc")}</th>}
-                          {hasDwell && <th className="px-6 py-4">{t("history_dwell")}</th>}
-                          {hasSwallow && <th className="px-6 py-4">{t("history_swallow")}</th>}
-                          {hasBackspace && <th className="px-6 py-4">{t("history_backspace")}</th>}
-                          {hasNeuro && <th className="px-6 py-4">{t("metric_neuro")}</th>}
+                          <th className="px-4 py-4">Sem.</th>
+                          <th className="px-4 py-4">Etapa</th>
+                          <th className="px-4 py-4">{t("history_bpm")}</th>
+                          {hasSpo2 && <th className="px-4 py-4">SpO₂ %</th>}
+                          {hasIkd && <th className="px-4 py-4">{t("history_ikd")}</th>}
+                          {hasFvc && <th className="px-4 py-4">{t("history_fvc")}</th>}
+                          {hasDwell && <th className="px-4 py-4">{t("history_dwell")}</th>}
+                          {hasBlink && <th className="px-4 py-4">Blink/min</th>}
+                          {hasSwallow && <th className="px-4 py-4">{t("history_swallow")}</th>}
+                          {hasBackspace && <th className="px-4 py-4">Backsp. %</th>}
+                          {hasNeuro && <th className="px-4 py-4">{t("metric_neuro")}</th>}
+                          {hasPhq9 && <th className="px-4 py-4">PHQ-9</th>}
                         </tr>
                       </thead>
                       <tbody>
                         {displayHistory.map((h, i) => (
                           <tr key={i} className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                            <td className="px-6 py-4 font-mono text-gray-900 dark:text-white text-xs">{h.timestampExacto}</td>
-                            <td className="px-6 py-4">{h.bpmPromedio?.toFixed(1) ?? "—"}</td>
-                            {hasIkd && <td className="px-6 py-4">{h.ikdMs?.toFixed(0) ?? "—"}</td>}
-                            {hasFvc && <td className="px-6 py-4">{h.fvcPercent?.toFixed(1) ?? "—"}</td>}
-                            {hasDwell && <td className="px-6 py-4">{h.dwellTimeMs?.toFixed(0) ?? "—"}</td>}
-                            {hasSwallow && <td className="px-6 py-4">{h.swallowEfficiency?.toFixed(1) ?? "—"}</td>}
-                            {hasBackspace && <td className="px-6 py-4">{h.backspaceRate?.toFixed(1) ?? "—"}</td>}
-                            {hasNeuro && <td className="px-6 py-4">{h.neurocognitivaScore?.toFixed(1) ?? "—"}</td>}
+                            <td className="px-4 py-3 font-mono text-gray-900 dark:text-white font-bold text-xs">{h.semana ?? "—"}</td>
+                            <td className="px-4 py-3 text-xs text-gray-500">{h.etapa ?? "—"}</td>
+                            <td className="px-4 py-3">{h.bpmPromedio?.toFixed(1) ?? "—"}</td>
+                            {hasSpo2 && <td className="px-4 py-3">{h.spo2Nocturna?.toFixed(1) ?? <span className="text-amber-500">—</span>}</td>}
+                            {hasIkd && <td className="px-4 py-3">{h.ikdMs?.toFixed(0) ?? "—"}</td>}
+                            {hasFvc && <td className="px-4 py-3">{h.fvcPercent != null ? h.fvcPercent.toFixed(1) : <span className="text-amber-500 text-xs">NaN</span>}</td>}
+                            {hasDwell && <td className="px-4 py-3">{h.dwellTimeMs?.toFixed(0) ?? "—"}</td>}
+                            {hasBlink && <td className="px-4 py-3">{h.blinkRatePm?.toFixed(1) ?? "—"}</td>}
+                            {hasSwallow && <td className="px-4 py-3">{h.swallowEfficiency?.toFixed(1) ?? "—"}</td>}
+                            {hasBackspace && <td className="px-4 py-3">{h.backspaceRate != null ? `${(h.backspaceRate * 100).toFixed(1)}` : "—"}</td>}
+                            {hasNeuro && <td className="px-4 py-3">{h.neurocognitivaScore?.toFixed(1) ?? "—"}</td>}
+                            {hasPhq9 && <td className="px-4 py-3">{h.phq9Proxy?.toFixed(0) ?? "—"}</td>}
                           </tr>
                         ))}
                       </tbody>

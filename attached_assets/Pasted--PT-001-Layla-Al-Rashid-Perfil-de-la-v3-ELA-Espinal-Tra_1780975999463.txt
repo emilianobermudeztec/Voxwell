@@ -1,0 +1,64 @@
+👤 PT-001: Layla Al-Rashid
+Perfil de la v3: ELA Espinal / Trayectoria: Worsening / Edad: 30 / Perfil Psicológico: depressed_withdrawn.
+
+Método de Entrada: Tecleo Adaptado (Métricas clave: IKD_ms y Backspace_Rate).
+
+Especialidad de Triage: Neuropsicología.
+
+Su Historia Conversacional (JSON): Habla con su madre (Fatima). Conversaciones cargadas de culpa por no poder recoger a sus hijos pequeños de la escuela, tristeza profunda y aislamiento.
+
+Comportamiento de Datos:
+
+Evolución: Sus proxies de salud mental (PHQ9_Proxy de depresión y GAD7_Proxy de ansiedad) escalan de manera trágica de leve a severo para la semana 28. Su tiempo de tecleo (IKD_ms) se alarga debido a la parálisis muscular en sus manos.
+
+👤 PT-002: Mariana Delgado
+Perfil de la v3: ELA Bulbar / Trayectoria: Worsening / Edad: 76 / Perfil Psicológico: depressed_withdrawn (con picos severos de ansiedad en el histórico).
+
+Método de Entrada: Eye-Tracking / Rastreo Ocular (Métricas clave: Dwell_Time_ms e Eye_Open_Box_ms).
+
+Especialidad de Triage: Gastroenterología / Nutrición.
+
+Su Historia Conversacional (JSON): Habla con su esposo (Alejandro). Recuerda con nostalgia sus años como chef de repostería, pero la conversación colapsa en pánico cuando describe haberse ahogado con una sopa de verduras blanda.
+
+Comportamiento de Datos:
+
+Evolución: Su métrica de Swallow_Efficiency (eficiencia de deglución) cae en picada por debajo del umbral crítico de 0.55. Cuando el interlocutor cambia a "Doctor", su ritmo cardíaco (BPM_Promedio) experimenta un pico masivo (>100 BPM) debido al estrés crónico y ataques de pánico por la disnea (falta de aire).
+
+👤 PT-003: Marco Rossi
+Perfil de la v3: ELA Espinal / Trayectoria: Worsening / Edad: 43 / Perfil Psicológico: fatigue_dominant (El héroe de la asincronía).
+
+Método de Entrada: Eye-Tracking (Métricas clave: Dwell_Time_ms, Blink_Rate_pm).
+
+Especialidad de Triage: Neuropsicología / Neumología.
+
+Su Historia Conversacional (JSON): Habla con su pareja o cuidadora (Elena). Expresa un deseo enorme de documentar sus memorias de Barcelona, pero sus textos se vuelven extremadamente cortos y espaciados porque usar el sensor ocular lo deja exhausto.
+
+Comportamiento de Datos:
+
+Evolución (Data Gaps obligatorios): De la semana 1 a la 8, sus datos biométricos están completos. En la etapa media (semanas 9-18), el backend de Replit inyecta un 40% de valores nulos (NaN), y en las semanas finales (19-28) un 80% de nulos en FVC_Percent y BPM_Promedio. Esto demuestra que no interactúa con el hardware debido al cansancio muscular extremo.
+
+👤 PT-004: Marcus (Control)
+Perfil de la v3: ELA Espinal / Trayectoria: Stable / Edad: 65 / Perfil Psicológico: motivated_resilient.
+
+Método de Entrada: Tecleo Adaptado.
+
+Especialidad de Triage: Neurología (Seguimiento regular de rutina).
+
+Su Historia Conversacional (JSON): Habla de sus pasatiempos (como el buceo o la carpintería), se muestra optimista y adaptado al ecosistema digital.
+
+Comportamiento de Datos:
+
+Evolución: Es la línea base del sistema. Monitoreo continuo sin interrupciones (0% de celdas vacías). Su capacidad pulmonar (FVC_Percent), oxigenación nocturna (SpO2_Nocturna) y velocidad de tecleo se mantienen estables en zonas verdes durante las 28 semanas, validando que el sistema no genera falsos positivos.
+
+👤 PT-005: Mirjana (Derek Campbell en tu JSON)
+Perfil de la v3: ELA Espinal-Bulbar mixta / Trayectoria: Worsening / Edad: 72 / Perfil Psicológico: fatigue_dominant (El héroe de la Brecha Digital).
+
+Método de Entrada: Tecleo Adaptado.
+
+Especialidad de Triage: Neuropsicología / Terapia Ocupacional.
+
+Su Historia Conversacional (JSON): Un antiguo relojero artesano que interactúa con su esposa (Margaret). Siente una frustración violenta hacia la tecnología porque sus manos tiemblan, comete errores y escribe en el diálogo: "Me frustro y quiero aventar el dispositivo... mis manos me traicionan".
+
+Comportamiento de Datos:
+
+Evolución: Su tasa de borrado (Backspace_Rate) es masiva, llegando a rozar el 50% (borra la mitad de lo que intenta escribir). En las semanas donde el interlocutor es su familiar (Margaret), los datos muestran que su tasa de borrado disminuye significativamente y las palabras por sesión aumentan, demostrando el impacto clínico positivo del cuidador activo en pacientes no digitalizados.
