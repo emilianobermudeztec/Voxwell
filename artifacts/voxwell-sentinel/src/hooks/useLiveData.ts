@@ -1,8 +1,10 @@
 import {
   useGetPatients,
   useGetPatientHistory,
+  useGetPatientTriage,
   getGetPatientsQueryKey,
   getGetPatientHistoryQueryKey,
+  getGetPatientTriageQueryKey,
 } from "@workspace/api-client-react";
 
 const REFETCH_INTERVAL = 60_000;
@@ -25,6 +27,16 @@ export function usePatientHistory(id: string) {
       refetchInterval: REFETCH_INTERVAL,
       staleTime: STALE_TIME,
       enabled: Boolean(id),
+    },
+  });
+}
+
+export function usePatientTriage() {
+  return useGetPatientTriage({
+    query: {
+      queryKey: getGetPatientTriageQueryKey(),
+      refetchInterval: REFETCH_INTERVAL,
+      staleTime: STALE_TIME,
     },
   });
 }

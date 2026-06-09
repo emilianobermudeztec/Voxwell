@@ -67,6 +67,10 @@ interface SessionRow {
   gad7Proxy?: number;
   scoreAlertaIA?: number;
   nivelUrgencia?: number;
+  porcionesComidaDia?: number;
+  tiempoAlimentacionMin?: number;
+  consistenciaAlimento?: string;
+  horasUsoBiPAP?: number;
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -121,6 +125,87 @@ function parseNum(val: string | undefined): number | undefined {
   if (!val || val.trim() === "" || val.toLowerCase() === "nan") return undefined;
   const n = parseFloat(val.trim().replace(",", "."));
   return isNaN(n) ? undefined : n;
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Nutrition & respiratory simulation helpers
+// These compute values for patients where the sheet columns are absent.
+// When the Google Sheet is updated with real columns (Porciones_Comida_Dia,
+// Tiempo_Alimentacion_Min, Consistencia_Alimento, Horas_Uso_BiPAP), the sheet
+// values will take precedence automatically.
+// ────────────────────────────────────────────────────────────────────────────
+
+function consistenciaFromSwallow(swallowPct: number | undefined): string {
+  const sw = swallowPct ?? 100;
+  if (sw > 70) return "Sólido Regular";
+  if (sw > 50) return "Dieta Suave";
+  if (sw > 30) return "Puré Espeso";
+  return "Líquidos con Espesante";
+}
+
+function simulateNutrition(
+  idPaciente: string,
+  semana: number,
+  swallowPct: number | undefined,
+): { porciones: number; tiempoMin: number; consistencia: string } {
+  const t = Math.min(1, semana / 28);
+  let porciones: number;
+  let tiempoMin: number;
+
+  switch (idPaciente) {
+    case "PT-002":
+      porciones = Math.max(1.5, 4.0 - t * 2.5);
+      tiempoMin = Math.round(Math.min(85, 25 + t * 60));
+      break;
+    case "PT-001":
+      porciones = Math.max(2.5, 3.8 - t * 0.8);
+      tiempoMin = Math.round(Math.min(40, 18 + t * 18));
+      break;
+    case "PT-004":
+      porciones = t < 0.5 ? 4.0 : 3.5;
+      tiempoMin = 15;
+      break;
+    default:
+      porciones = Math.max(2.8, 3.5 - t * 0.5);
+      tiempoMin = Math.round(Math.min(30, 18 + t * 10));
+  }
+
+  return {
+    porciones: +porciones.toFixed(1),
+    tiempoMin,
+    consistencia: consistenciaFromSwallow(swallowPct),
+  };
+}
+
+function simulateBiPAP(fvcPct: number | undefined): number {
+  if (fvcPct == null || fvcPct >= 60) return 0;
+  const raw = 2 + ((60 - fvcPct) / 60) * 6;
+  return +Math.min(8, raw).toFixed(1);
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Triage text generator (server-side)
+// ────────────────────────────────────────────────────────────────────────────
+
+function buildTriageReason(s: SessionRow): string {
+  const parts: string[] = [];
+  if (s.fvcPercent != null && s.fvcPercent < 50)
+    parts.push(`FVC ${s.fvcPercent.toFixed(0)}%`);
+  if (s.spo2Nocturna != null && s.spo2Nocturna < 90)
+    parts.push(`SpO\u2082 ${s.spo2Nocturna.toFixed(0)}%`);
+  if (s.swallowEfficiency != null && s.swallowEfficiency < 50)
+    parts.push(`Degluci\u00F3n ${s.swallowEfficiency.toFixed(0)}%`);
+  if (s.tiempoAlimentacionMin != null && s.tiempoAlimentacionMin > 60)
+    parts.push(`>${s.tiempoAlimentacionMin} min comida`);
+  if (s.horasUsoBiPAP != null && s.horasUsoBiPAP > 6)
+    parts.push(`BiPAP ${s.horasUsoBiPAP.toFixed(1)}h`);
+  if (s.phq9Proxy != null && s.phq9Proxy > 15)
+    parts.push(`PHQ-9 ${s.phq9Proxy.toFixed(0)}`);
+  if (s.backspaceRate != null && s.backspaceRate > 0.35)
+    parts.push(`Frustraci\u00F3n digital ${(s.backspaceRate * 100).toFixed(0)}%`);
+  if (s.alsfrsRResp != null && s.alsfrsRResp <= 1)
+    parts.push(`ALSFRS-R Resp ${s.alsfrsRResp}`);
+  return parts.length > 0 ? parts.join(" \u00B7 ") : "Revisar expediente completo";
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -181,18 +266,32 @@ function parseHistoryCSV(text: string): SessionRow[] {
     // Convert to 0–100 percentage before serving so clients get a consistent range.
     const fvcRaw = n("FVC_Percent");
     const swallowRaw = n("Swallow_Efficiency");
+    const fvcPct = fvcRaw != null ? fvcRaw * 100 : undefined;
+    const swallowPct = swallowRaw != null ? swallowRaw * 100 : undefined;
+
+    const semana = n("Semana") ?? 0;
+    const idPaciente = r["ID_Paciente"];
+
+    // Nutrition fields — prefer sheet values, fall back to simulation
+    const porcionesSheet = n("Porciones_Comida_Dia");
+    const tiempoSheet = n("Tiempo_Alimentacion_Min");
+    const consistenciaSheet = r["Consistencia_Alimento"]?.trim() || undefined;
+    const bipapSheet = n("Horas_Uso_BiPAP");
+
+    const simNutrition = simulateNutrition(idPaciente, semana, swallowPct);
+    const simBiPAP = simulateBiPAP(fvcPct);
 
     rows.push({
       timestampExacto: r["Timestamp"] ?? "",
-      semana: n("Semana"),
-      idPaciente: r["ID_Paciente"],
+      semana,
+      idPaciente,
       etapa: r["Etapa"] || undefined,
       rolInterlocutor: r["Rol_Interlocutor"] || undefined,
       bpmPromedio: n("BPM_Promedio"),
       spo2Nocturna: n("SpO2_Nocturna"),
-      fvcPercent: fvcRaw != null ? fvcRaw * 100 : undefined,
+      fvcPercent: fvcPct,
       alsfrsRResp: n("ALSFRS_R_Resp"),
-      swallowEfficiency: swallowRaw != null ? swallowRaw * 100 : undefined,
+      swallowEfficiency: swallowPct,
       neurocognitivaScore: n("Neurocognitiva"),
       ikdMs: n("IKD_ms"),
       dwellTimeMs: n("Dwell_Time_ms"),
@@ -211,6 +310,10 @@ function parseHistoryCSV(text: string): SessionRow[] {
       gad7Proxy: n("GAD7_Proxy"),
       scoreAlertaIA: n("Score_Alerta_IA"),
       nivelUrgencia: n("Nivel_Urgencia"),
+      porcionesComidaDia: porcionesSheet ?? simNutrition.porciones,
+      tiempoAlimentacionMin: tiempoSheet ?? simNutrition.tiempoMin,
+      consistenciaAlimento: consistenciaSheet ?? simNutrition.consistencia,
+      horasUsoBiPAP: bipapSheet ?? simBiPAP,
     });
   }
   return rows;
@@ -298,6 +401,41 @@ router.get("/patients/:id/history", async (req, res) => {
   } catch (err) {
     req.log.error({ err, patientId: id }, "failed to fetch history — no cached data available");
     res.status(502).json({ error: "Unable to reach Google Sheets" });
+  }
+});
+
+router.get("/triage", async (req, res) => {
+  try {
+    const all = await fetchHistory(req.log);
+
+    const byPatient: Record<string, SessionRow[]> = {};
+    for (const s of all) {
+      if (!byPatient[s.idPaciente]) byPatient[s.idPaciente] = [];
+      byPatient[s.idPaciente].push(s);
+    }
+
+    const result = Object.entries(byPatient).map(([id, sessions]) => {
+      const sorted = [...sessions].sort((a, b) => (a.semana ?? 0) - (b.semana ?? 0));
+      const last = sorted[sorted.length - 1];
+      const score = last?.scoreAlertaIA ?? 0;
+      const nivel = last?.nivelUrgencia ?? 0;
+
+      const isUrgent = nivel >= 3 || score > 75;
+      const razonTriajeInmediato = isUrgent ? buildTriageReason(last) : undefined;
+
+      return {
+        idPaciente: id,
+        scoreAlertaIA: last?.scoreAlertaIA,
+        nivelUrgencia: last?.nivelUrgencia,
+        razonTriajeInmediato,
+      };
+    });
+
+    req.log.info({ count: result.length }, "triage computed");
+    res.json(result);
+  } catch (err) {
+    req.log.error({ err }, "failed to compute triage data");
+    res.status(502).json({ error: "Unable to compute triage" });
   }
 });
 

@@ -35,4 +35,8 @@ export interface ClinicalSession {
   gad7Proxy?: number;
   scoreAlertaIA?: number;
   nivelUrgencia?: number;
+  porcionesComidaDia?: number;
+  tiempoAlimentacionMin?: number;
+  consistenciaAlimento?: string;
+  horasUsoBiPAP?: number;
 }

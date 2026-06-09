@@ -66,6 +66,22 @@ paths:
                 items:
                   $ref: "#/components/schemas/ClinicalSession"
 
+  /triage:
+    get:
+      operationId: getPatientTriage
+      tags: [patients]
+      summary: Get triage alerts for all patients
+      description: Returns computed triage status based on each patient's latest clinical session
+      responses:
+        "200":
+          description: Triage alert list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TriageAlert"
+
 components:
   schemas:
     HealthStatus:
@@ -175,6 +191,28 @@ components:
           type: number
         nivelUrgencia:
           type: number
+        porcionesComidaDia:
+          type: number
+        tiempoAlimentacionMin:
+          type: number
+        consistenciaAlimento:
+          type: string
+        horasUsoBiPAP:
+          type: number
       required:
         - timestampExacto
+        - idPaciente
+
+    TriageAlert:
+      type: object
+      properties:
+        idPaciente:
+          type: string
+        scoreAlertaIA:
+          type: number
+        nivelUrgencia:
+          type: number
+        razonTriajeInmediato:
+          type: string
+      required:
         - idPaciente

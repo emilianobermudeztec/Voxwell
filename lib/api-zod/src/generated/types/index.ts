@@ -9,3 +9,4 @@
 export * from './clinicalSession';
 export * from './healthStatus';
 export * from './patient';
+export * from './triageAlert';

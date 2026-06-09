@@ -51,12 +51,16 @@ export default function PatientDetail() {
     label: formatWeek(s.semana),
     ikd: s.ikdMs,
     fvc: s.fvcPercent,
+    bipap: s.horasUsoBiPAP,
   }));
 
   const gastroData = sessions.map((s) => ({
     label: formatWeek(s.semana),
     swallow: s.swallowEfficiency,
     dwell: s.dwellTimeMs,
+    porciones: s.porcionesComidaDia,
+    tiempoMin: s.tiempoAlimentacionMin,
+    consistencia: s.consistenciaAlimento,
   }));
 
   // Neuro (Marco - Eye-Tracking fatigue): include ALL sessions so NaN gaps

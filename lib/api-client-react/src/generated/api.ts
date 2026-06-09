@@ -18,7 +18,8 @@ import type {
 import type {
   ClinicalSession,
   HealthStatus,
-  Patient
+  Patient,
+  TriageAlert
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -255,6 +256,84 @@ export function useGetPatientHistory<TData = Awaited<ReturnType<typeof getPatien
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetPatientHistoryQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetPatientTriageUrl = () => {
+
+
+
+
+  return `/api/triage`
+}
+
+/**
+ * Returns computed triage status based on each patient's latest clinical session
+ * @summary Get triage alerts for all patients
+ */
+export const getPatientTriage = async ( options?: RequestInit): Promise<TriageAlert[]> => {
+
+  return customFetch<TriageAlert[]>(getGetPatientTriageUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPatientTriageQueryKey = () => {
+    return [
+    `/api/triage`
+    ] as const;
+    }
+
+
+export const getGetPatientTriageQueryOptions = <TData = Awaited<ReturnType<typeof getPatientTriage>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPatientTriage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPatientTriageQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPatientTriage>>> = ({ signal }) => getPatientTriage({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPatientTriage>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPatientTriageQueryResult = NonNullable<Awaited<ReturnType<typeof getPatientTriage>>>
+export type GetPatientTriageQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get triage alerts for all patients
+ */
+
+export function useGetPatientTriage<TData = Awaited<ReturnType<typeof getPatientTriage>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPatientTriage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPatientTriageQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

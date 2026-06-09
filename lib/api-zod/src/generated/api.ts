@@ -76,8 +76,25 @@ export const GetPatientHistoryResponseItem = zod.object({
   "phq9Proxy": zod.number().optional(),
   "gad7Proxy": zod.number().optional(),
   "scoreAlertaIA": zod.number().optional(),
-  "nivelUrgencia": zod.number().optional()
+  "nivelUrgencia": zod.number().optional(),
+  "porcionesComidaDia": zod.number().optional(),
+  "tiempoAlimentacionMin": zod.number().optional(),
+  "consistenciaAlimento": zod.string().optional(),
+  "horasUsoBiPAP": zod.number().optional()
 })
 export const GetPatientHistoryResponse = zod.array(GetPatientHistoryResponseItem)
+
+
+/**
+ * Returns computed triage status based on each patient's latest clinical session
+ * @summary Get triage alerts for all patients
+ */
+export const GetPatientTriageResponseItem = zod.object({
+  "idPaciente": zod.string(),
+  "scoreAlertaIA": zod.number().optional(),
+  "nivelUrgencia": zod.number().optional(),
+  "razonTriajeInmediato": zod.string().optional()
+})
+export const GetPatientTriageResponse = zod.array(GetPatientTriageResponseItem)
 
 

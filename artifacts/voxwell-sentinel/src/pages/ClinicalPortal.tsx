@@ -5,7 +5,7 @@ import { Link } from "wouter";
 import { useApp } from "@/contexts/AppContext";
 import { useT } from "@/lib/i18n";
 import { AppControls } from "@/components/AppControls";
-import { usePatients } from "@/hooks/useLiveData";
+import { usePatients, usePatientTriage } from "@/hooks/useLiveData";
 
 const AVATAR_COLORS: Record<string, string> = {
   layla: "rose",
@@ -34,12 +34,24 @@ export default function ClinicalPortal() {
   const { lang } = useApp();
   const t = useT(lang);
   const { data: apiPatients, isFetching, isError } = usePatients();
+  const { data: triageData } = usePatientTriage();
 
   const STALE_WARNING_MS = 5 * 60 * 1000;
   const serverSyncedAt = apiPatients?.[0]?.syncedAt ?? null;
   const syncAgeMs = serverSyncedAt ? Date.now() - new Date(serverSyncedAt).getTime() : null;
   const syncLabel = serverSyncedAt ? timeAgo(serverSyncedAt, lang) : null;
   const isStaleWarning = !isFetching && !isError && syncAgeMs !== null && syncAgeMs > STALE_WARNING_MS;
+
+  const triageMap: Record<string, { scoreAlertaIA?: number; nivelUrgencia?: number; razonTriajeInmediato?: string }> = {};
+  if (triageData) {
+    for (const t of triageData) {
+      triageMap[t.idPaciente] = {
+        scoreAlertaIA: t.scoreAlertaIA ?? undefined,
+        nivelUrgencia: t.nivelUrgencia ?? undefined,
+        razonTriajeInmediato: t.razonTriajeInmediato ?? undefined,
+      };
+    }
+  }
 
   const syncBanner = (() => {
     if (isError)
@@ -103,6 +115,11 @@ export default function ClinicalPortal() {
     });
   })();
 
+  const urgentCount = patientList.filter((p) => {
+    const triage = triageMap[p.id];
+    return (triage?.nivelUrgencia ?? 0) >= 3 || (triage?.scoreAlertaIA ?? 0) > 75;
+  }).length;
+
   return (
     <div className="min-h-[100dvh] w-full bg-gray-50 dark:bg-[#0F1623] transition-colors duration-300 pb-12">
       <header className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#151E2E] sticky top-0 z-10 transition-colors duration-300">
@@ -119,8 +136,13 @@ export default function ClinicalPortal() {
           </div>
           <div className="flex items-center gap-2">
             <AppControls />
-            <button className="p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+            <button className="relative p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
               <Bell className="w-5 h-5" />
+              {urgentCount > 0 && (
+                <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                  {urgentCount}
+                </span>
+              )}
             </button>
             <button className="p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
               <Settings className="w-5 h-5" />
@@ -137,7 +159,15 @@ export default function ClinicalPortal() {
       <main className="max-w-7xl mx-auto px-6 py-8">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t("active_patients")}</h2>
+            <div className="flex items-center gap-3 mb-2">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t("active_patients")}</h2>
+              {urgentCount > 0 && (
+                <span className="inline-flex items-center gap-1 bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold px-2.5 py-1 rounded-full">
+                  <span className="w-1.5 h-1.5 bg-red-400 rounded-full animate-pulse" />
+                  {urgentCount} {lang === "es" ? "en triage urgente" : "urgent triage"}
+                </span>
+              )}
+            </div>
             <p className="text-gray-500 dark:text-gray-400">{t("active_patients_desc")}</p>
           </div>
           <Link
@@ -150,18 +180,24 @@ export default function ClinicalPortal() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {patientList.map((p) => (
-            <PatientCard
-              key={p.id}
-              patientKey={p.key}
-              id={p.id}
-              name={p.name}
-              tipo={p.tipo}
-              metodo={p.metodo}
-              status={p.status}
-              avatarColor={p.avatarColor}
-            />
-          ))}
+          {patientList.map((p) => {
+            const triage = triageMap[p.id] ?? {};
+            return (
+              <PatientCard
+                key={p.id}
+                patientKey={p.key}
+                id={p.id}
+                name={p.name}
+                tipo={p.tipo}
+                metodo={p.metodo}
+                status={p.status}
+                avatarColor={p.avatarColor}
+                scoreAlertaIA={triage.scoreAlertaIA}
+                nivelUrgencia={triage.nivelUrgencia}
+                razonTriajeInmediato={triage.razonTriajeInmediato}
+              />
+            );
+          })}
         </div>
       </main>
     </div>
