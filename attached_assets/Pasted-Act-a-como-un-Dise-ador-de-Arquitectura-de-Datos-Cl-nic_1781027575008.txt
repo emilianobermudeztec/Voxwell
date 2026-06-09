@@ -1,0 +1,47 @@
+Actúa como un Diseñador de Arquitectura de Datos Clínicos y Desarrollador Backend Senior. Vamos a expandir nuestro script de Python en Pandas para el proyecto "VoxWell Sentinel" con el fin de alimentar un Dashboard de Looker Studio que está dividido en 4 Especialidades Médicas + un Home de Triage.
+
+Actualmente procesamos `VoxWell_Sentinel_Longitudinal_v3.xlsx` y `simulations.json` para nuestros 5 pacientes héroes (PT-001 a PT-005) a lo largo de 28 semanas. Necesito que el script genere o simule matemáticamente las siguientes NUEVAS variables y las integre en el archivo CSV unificado de salida para que coincida exactamente con las necesidades de cada pestaña del dashboard:
+
+---
+
+### 1. PESTAÑA: GASTROENTEROLOGÍA Y NUTRICIÓN (Métricas de Alimentación)
+Para evaluar la disfagia y desnutrición en la ELA Bulbar, agrega al histórico semanal estas 3 columnas:
+- `Porciones_Comida_Dia` (Numérico): Cantidad de porciones exitosas toleradas al día.
+  * En pacientes estables (PT-004 Control) se mantiene en 3.0 o 4.0 fijas.
+  * En pacientes bulbares críticos (PT-002 Mariana), este valor cae de 4.0 a 1.5 porciones en las etapas finales, correlacionando inversamente con la caída de 'Swallow_Efficiency'.
+- `Tiempo_Alimentacion_Min` (Numérico): Cuánto tiempo en minutos le toma terminar una comida por la parálisis de garganta.
+  * Para PT-002 (Mariana), sube drásticamente de 25 minutos a más de 75 minutos hacia la semana 28 (lo que fatiga al paciente y justifica una sonda PEG).
+- `Consistencia_Alimento` (String): Valores continuos según la semana: "Sólido Regular", "Dieta Suave", "Puré Espeso", o "Líquidos con Espesante".
+
+---
+
+### 2. PESTAÑA: NEUMOLOGÍA (Función Pulmonar Avanzada)
+Para robustecer el análisis respiratorio del sínodo, calcula y limpia estas variables:
+- `FVC_Percent` y `SpO2_Nocturna`: Mantén su decaimiento progresivo para trayectorias 'Worsening'.
+- `Horas_Uso_BiPAP` (Decimal): Horas de soporte ventilatorio mecánico nocturno que usa el paciente.
+  * Si `FVC_Percent` cae por debajo de 0.60, esta métrica debe empezar a registrar valores (ej: inicia en 2.0 horas y sube hasta 8.0 horas diarias en fases terminales para Layla PT-001 o Mariana PT-002).
+- `ALSFRS_R_Resp_Subscore` (Entero de 0 a 4): Escala respiratoria oficial.
+
+---
+
+### 3. PESTAÑA: NEUROLOGÍA CLÍNICA (Biomarcadores de Interfaz de Hardware)
+Esta pestaña evalúa cómo la parálisis afecta la interacción digital. Asegura que el script calcule:
+- `Indice_Adherencia_Lectura` (Decimal 0.0 a 1.0): Métrica que calcula el porcentaje de capturas biomédicas exitosas en la semana. Introduce los Data Gaps (valores NaN) por fatiga para PT-003 (Marco Rossi) y PT-002 (Mariana): 0% nulos en semanas 1-8, 40% en semanas 9-18, y 80% en semanas 19-28. El índice reflejará esta caída en el tiempo.
+- `IKD_ms` (Inter-Key Delay para tecleo adaptado en PT-001 y PT-005) e `Dwell_Time_ms` (Tiempo de fijación ocular para rastreo visual en PT-002 y PT-003).
+- `Neurocognitiva` (0-100): Velocidad de procesamiento mental.
+
+---
+
+### 4. PESTAÑA: NEUROPSICOLOGÍA / SALUD MENTAL
+- Extrae del JSON el `Ultimo_Mensaje_Texto`.
+- Vincula la evolución semanal de las métricas `PHQ9_Proxy` (Depresión) y `GAD7_Proxy` (Ansiedad), asegurando que escalen en gravedad según el nivel de Neuroticismo (OCEAN_N) registrado en los perfiles maestros de los pacientes.
+
+---
+
+### 5. LÓGICA DEL HOME DEL DOCTOR (Triage Dinámico de Emergencia)
+El Home del Doctor necesita mostrar alertas automatizadas. Escribe una función que analice la última semana disponible de cada paciente y genere un diccionario de "Alertas Críticas de Triage":
+- Si un paciente presenta `Nivel_Urgencia` == 3 o `Score_Alerta_IA` > 75, calcula un campo de texto llamado `Razon_Triage_Inmediato` combinando sus peores métricas de la semana.
+  * Ejemplo para PT-002: "ALERTA BULBAR: Eficiencia de deglución en 0.48, requiere más de 70 min para comer y el modelo NLP detectó pánico por ahogo."
+- Genera una columna con el enlace indexado de Looker Studio para habilitar la acción "Quick Click" desde el Home hacia el expediente especializado del paciente.
+
+Modifica el flujo del pipeline en Python, une las variables cualitativas y cuantitativas con estas nuevas adiciones y expórtalo a un archivo CSV final llamado `VoxWell_Sentinel_Dashboard_Ready.csv`.
