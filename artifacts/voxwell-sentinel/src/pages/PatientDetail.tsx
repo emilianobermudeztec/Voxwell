@@ -120,7 +120,7 @@ export default function PatientDetail() {
     if (historyLoading) {
       return (
         <div className="h-[400px] flex items-center justify-center">
-          <Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" />
+          <Loader2 className="w-8 h-8 text-[#00E6E6] animate-spin" />
         </div>
       );
     }
@@ -195,8 +195,8 @@ export default function PatientDetail() {
   };
 
   return (
-    <div className="min-h-[100dvh] w-full bg-gray-50 dark:bg-[#0F1623] text-gray-900 dark:text-white pb-12 transition-colors duration-300">
-      <header className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#151E2E] sticky top-0 z-10 transition-colors duration-300">
+    <div className="min-h-[100dvh] w-full bg-gray-50 dark:bg-[#0A192F] text-gray-900 dark:text-white pb-12 transition-colors duration-300">
+      <header className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0D2137] sticky top-0 z-10 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link href="/clinical" className="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
@@ -216,7 +216,7 @@ export default function PatientDetail() {
                 {sessions.length > 0 && (
                   <>
                     <span>•</span>
-                    <span className="text-[#178BB5]">{sessions.length} {lang === "es" ? "sesiones reales" : "real sessions"}</span>
+                    <span className="text-[#00E6E6]">{sessions.length} {lang === "es" ? "sesiones reales" : "real sessions"}</span>
                   </>
                 )}
               </div>
@@ -229,7 +229,7 @@ export default function PatientDetail() {
       <main className="max-w-7xl mx-auto px-6 py-8">
         <Tabs defaultValue="resumen" className="w-full">
           <div className="overflow-x-auto mb-8">
-            <TabsList className="bg-gray-100 dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 p-1 inline-flex min-w-max w-full">
+            <TabsList className="bg-gray-100 dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 p-1 inline-flex min-w-max w-full">
               <TabsTrigger
                 value="resumen"
                 className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400 whitespace-nowrap"
@@ -380,7 +380,7 @@ export default function PatientDetail() {
               )}
               {!lastSession && historyLoading && (
                 <div className="col-span-full flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" />
+                  <Loader2 className="w-8 h-8 text-[#00E6E6] animate-spin" />
                 </div>
               )}
               {!lastSession && !historyLoading && (
@@ -447,13 +447,13 @@ export default function PatientDetail() {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
+              className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
             >
               <div className="mb-6">
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{staticPatient.dashboardTitle}</h2>
                 <p className="text-gray-500 dark:text-gray-400 text-sm">{staticPatient.dashboardDesc}</p>
                 {sessions.length > 0 && (
-                  <p className="text-[#178BB5] text-xs mt-1 font-medium">
+                  <p className="text-[#00E6E6] text-xs mt-1 font-medium">
                     {sessions.length} {lang === "es" ? "registros reales del Google Sheets" : "real records from Google Sheets"}
                   </p>
                 )}
@@ -490,10 +490,10 @@ export default function PatientDetail() {
 
           <TabsContent value="neumologia">
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-              className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
+              className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
             >
               {historyLoading ? (
-                <div className="flex items-center justify-center py-16"><Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" /></div>
+                <div className="flex items-center justify-center py-16"><Loader2 className="w-8 h-8 text-[#00E6E6] animate-spin" /></div>
               ) : (
                 <NeumologiaPanel sessions={sessions} />
               )}
@@ -502,10 +502,10 @@ export default function PatientDetail() {
 
           <TabsContent value="neurologia">
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-              className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
+              className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
             >
               {historyLoading ? (
-                <div className="flex items-center justify-center py-16"><Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" /></div>
+                <div className="flex items-center justify-center py-16"><Loader2 className="w-8 h-8 text-[#00E6E6] animate-spin" /></div>
               ) : (
                 <NeurologiaPanel sessions={sessions} />
               )}
@@ -514,10 +514,10 @@ export default function PatientDetail() {
 
           <TabsContent value="psicologia">
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-              className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
+              className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
             >
               {historyLoading ? (
-                <div className="flex items-center justify-center py-16"><Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" /></div>
+                <div className="flex items-center justify-center py-16"><Loader2 className="w-8 h-8 text-[#00E6E6] animate-spin" /></div>
               ) : (
                 <PsicologiaPanel sessions={sessions} />
               )}
@@ -526,10 +526,10 @@ export default function PatientDetail() {
 
           <TabsContent value="gastro">
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-              className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
+              className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
             >
               {historyLoading ? (
-                <div className="flex items-center justify-center py-16"><Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" /></div>
+                <div className="flex items-center justify-center py-16"><Loader2 className="w-8 h-8 text-[#00E6E6] animate-spin" /></div>
               ) : (
                 <GastroPanel sessions={sessions} />
               )}
@@ -540,15 +540,15 @@ export default function PatientDetail() {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden"
+              className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden"
             >
               {historyLoading ? (
                 <div className="flex items-center justify-center py-16">
-                  <Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" />
+                  <Loader2 className="w-8 h-8 text-[#00E6E6] animate-spin" />
                 </div>
               ) : (
                 <>
-                  <div className="px-6 py-3 bg-[#178BB5]/10 text-[#178BB5] text-sm font-medium border-b border-[#178BB5]/20 flex items-center justify-between gap-3">
+                  <div className="px-6 py-3 bg-[#00E6E6]/10 text-[#00E6E6] text-sm font-medium border-b border-[#00E6E6]/20 flex items-center justify-between gap-3">
                     <span className="whitespace-nowrap">
                       {lang === "es"
                         ? `${sessions.length} registros totales · Página ${historyPage + 1} de ${totalPages}`
@@ -557,7 +557,7 @@ export default function PatientDetail() {
                     <div className="flex items-center gap-3 flex-shrink-0">
                       <button
                         onClick={exportCSV}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#178BB5]/20 hover:bg-[#178BB5]/35 text-[#178BB5] text-xs font-semibold transition-colors"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#00E6E6]/20 hover:bg-[#00E6E6]/35 text-[#00E6E6] text-xs font-semibold transition-colors"
                       >
                         <Download className="w-3.5 h-3.5" />
                         {t("history_export_csv")}
@@ -567,7 +567,7 @@ export default function PatientDetail() {
                           <button
                             onClick={() => setHistoryPage((p) => Math.max(0, p - 1))}
                             disabled={historyPage === 0}
-                            className="p-1 rounded hover:bg-[#178BB5]/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                            className="p-1 rounded hover:bg-[#00E6E6]/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                             aria-label="Previous page"
                           >
                             <ChevronLeft className="w-4 h-4" />
@@ -576,7 +576,7 @@ export default function PatientDetail() {
                           <button
                             onClick={() => setHistoryPage((p) => Math.min(totalPages - 1, p + 1))}
                             disabled={historyPage >= totalPages - 1}
-                            className="p-1 rounded hover:bg-[#178BB5]/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                            className="p-1 rounded hover:bg-[#00E6E6]/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                             aria-label="Next page"
                           >
                             <ChevronRight className="w-4 h-4" />
@@ -634,11 +634,11 @@ export default function PatientDetail() {
                     </table>
                   </div>
                   {totalPages > 1 && (
-                    <div className="px-6 py-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-center gap-4 text-sm text-[#178BB5]">
+                    <div className="px-6 py-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-center gap-4 text-sm text-[#00E6E6]">
                       <button
                         onClick={() => setHistoryPage((p) => Math.max(0, p - 1))}
                         disabled={historyPage === 0}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-[#178BB5]/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors font-medium"
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-[#00E6E6]/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors font-medium"
                       >
                         <ChevronLeft className="w-4 h-4" />
                         {lang === "es" ? "Anterior" : "Previous"}
@@ -651,7 +651,7 @@ export default function PatientDetail() {
                       <button
                         onClick={() => setHistoryPage((p) => Math.min(totalPages - 1, p + 1))}
                         disabled={historyPage >= totalPages - 1}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-[#178BB5]/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors font-medium"
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-[#00E6E6]/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors font-medium"
                       >
                         {lang === "es" ? "Siguiente" : "Next"}
                         <ChevronRight className="w-4 h-4" />

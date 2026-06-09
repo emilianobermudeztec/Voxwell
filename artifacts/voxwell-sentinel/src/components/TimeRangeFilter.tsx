@@ -38,14 +38,14 @@ export function TimeRangeFilter({ selected, onChange, count }: Props) {
           {count} {lang === "es" ? "sesiones" : "sessions"}
         </span>
       )}
-      <div className="flex items-center gap-0.5 bg-gray-100 dark:bg-[#0B0C10] rounded-lg p-1 border border-gray-200 dark:border-gray-700">
+      <div className="flex items-center gap-0.5 bg-gray-100 dark:bg-[#0A192F] rounded-lg p-1 border border-gray-200 dark:border-gray-700">
         {TIME_RANGES.map((r) => (
           <button
             key={r.key}
             onClick={() => onChange(r.key)}
             className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all whitespace-nowrap ${
               selected === r.key
-                ? "bg-[#178BB5] text-white shadow-sm"
+                ? "bg-[#00E6E6] text-white shadow-sm"
                 : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-800"
             }`}
           >

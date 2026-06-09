@@ -67,42 +67,50 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* ── VoxWell Sentinel Color Palette ──────────────────────────────────
+   Deep Medical Blue  #0A192F  PANTONE 2965 C  — backgrounds / typography
+   Cyan Brillante     #00E6E6  PANTONE 306 C   — AI accents / "Normal" status
+   Dorado Metálico    #BFAF7C  PANTONE 871 C   — shield / alert borders
+   Rojo Carmesí       #D72638  PANTONE 186 C   — triage crítico / emergency
+   ─────────────────────────────────────────────────────────────────── */
+
 /* LIGHT MODE */
 :root {
-  --background: 210 20% 98%;
-  --foreground: 220 39% 11%;
-  --border: 214 32% 91%;
+  /* #0A192F → hsl(215, 65%, 11%) */
+  --background: 213 40% 96%;          /* very light blue-gray #EDF2F7 */
+  --foreground: 215 65% 11%;          /* #0A192F deep navy text */
+  --border: 213 30% 85%;
   --card: 0 0% 100%;
-  --card-foreground: 220 39% 11%;
-  --card-border: 214 32% 91%;
+  --card-foreground: 215 65% 11%;
+  --card-border: 213 30% 88%;
   --sidebar: 0 0% 100%;
-  --sidebar-foreground: 220 39% 11%;
-  --sidebar-border: 214 32% 91%;
-  --sidebar-primary: 196 77% 40%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 210 40% 96.1%;
-  --sidebar-accent-foreground: 222.2 47.4% 11.2%;
-  --sidebar-ring: 196 77% 40%;
+  --sidebar-foreground: 215 65% 11%;
+  --sidebar-border: 213 30% 88%;
+  --sidebar-primary: 180 100% 45%;    /* #00E6E6 cyan */
+  --sidebar-primary-foreground: 215 65% 11%;
+  --sidebar-accent: 213 40% 93%;
+  --sidebar-accent-foreground: 215 65% 11%;
+  --sidebar-ring: 180 100% 45%;
   --popover: 0 0% 100%;
-  --popover-foreground: 220 39% 11%;
-  --popover-border: 214 32% 91%;
-  --primary: 196 77% 40%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 210 40% 96.1%;
-  --secondary-foreground: 222.2 47.4% 11.2%;
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
-  --accent: 210 40% 96.1%;
-  --accent-foreground: 222.2 47.4% 11.2%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 210 40% 98%;
-  --input: 214 32% 91%;
-  --ring: 196 77% 40%;
-  --chart-1: 196 77% 40%;
-  --chart-2: 173 58% 39%;
-  --chart-3: 197 37% 24%;
-  --chart-4: 43 74% 66%;
-  --chart-5: 27 87% 67%;
+  --popover-foreground: 215 65% 11%;
+  --popover-border: 213 30% 88%;
+  --primary: 180 100% 45%;            /* #00E6E6 cyan — primary accent */
+  --primary-foreground: 215 65% 11%;  /* dark text on cyan */
+  --secondary: 213 40% 93%;
+  --secondary-foreground: 215 65% 11%;
+  --muted: 213 40% 93%;
+  --muted-foreground: 215 25% 45%;
+  --accent: 213 40% 93%;
+  --accent-foreground: 215 65% 11%;
+  --destructive: 354 70% 50%;         /* #D72638 crimson */
+  --destructive-foreground: 0 0% 100%;
+  --input: 213 30% 85%;
+  --ring: 180 100% 45%;
+  --chart-1: 180 100% 45%;            /* cyan */
+  --chart-2: 43 34% 62%;              /* #BFAF7C gold */
+  --chart-3: 354 70% 50%;             /* #D72638 crimson */
+  --chart-4: 215 65% 11%;             /* deep navy */
+  --chart-5: 152 69% 55%;             /* emerald */
 
   --app-font-sans: 'Inter', sans-serif;
   --app-font-serif: Georgia, serif;
@@ -111,40 +119,41 @@
 }
 
 .dark {
-  --background: 219 40% 10%;
-  --foreground: 0 0% 100%;
-  --border: 217 33% 17%;
-  --card: 218 37% 13%;
-  --card-foreground: 0 0% 100%;
-  --card-border: 217 33% 17%;
-  --sidebar: 219 40% 10%;
-  --sidebar-foreground: 0 0% 100%;
-  --sidebar-border: 217 33% 17%;
-  --sidebar-primary: 196 77% 40%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 217 33% 17%;
-  --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-ring: 196 77% 40%;
-  --popover: 218 37% 13%;
-  --popover-foreground: 0 0% 100%;
-  --popover-border: 217 33% 17%;
-  --primary: 196 77% 40%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 217 33% 17%;
-  --secondary-foreground: 0 0% 100%;
-  --muted: 217 33% 17%;
-  --muted-foreground: 215 20.2% 65.1%;
-  --accent: 217 33% 17%;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 40% 98%;
-  --input: 217 33% 17%;
-  --ring: 196 77% 40%;
-  --chart-1: 196 77% 40%;
-  --chart-2: 173 58% 39%;
-  --chart-3: 197 37% 24%;
-  --chart-4: 43 74% 66%;
-  --chart-5: 27 87% 67%;
+  /* Deep Medical Blue #0A192F as base */
+  --background: 215 65% 11%;          /* #0A192F */
+  --foreground: 0 0% 98%;             /* near-white */
+  --border: 214 45% 18%;              /* #0F2540 subtle navy border */
+  --card: 214 55% 14%;                /* #0D2137 card surface */
+  --card-foreground: 0 0% 98%;
+  --card-border: 214 45% 18%;
+  --sidebar: 215 65% 11%;
+  --sidebar-foreground: 0 0% 98%;
+  --sidebar-border: 214 45% 18%;
+  --sidebar-primary: 180 100% 45%;    /* #00E6E6 cyan accent */
+  --sidebar-primary-foreground: 215 65% 11%;
+  --sidebar-accent: 214 45% 18%;
+  --sidebar-accent-foreground: 0 0% 98%;
+  --sidebar-ring: 180 100% 45%;
+  --popover: 214 55% 14%;
+  --popover-foreground: 0 0% 98%;
+  --popover-border: 214 45% 18%;
+  --primary: 180 100% 45%;            /* #00E6E6 cyan — primary accent */
+  --primary-foreground: 215 65% 11%;
+  --secondary: 214 45% 18%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 214 45% 18%;
+  --muted-foreground: 214 20% 65%;
+  --accent: 214 45% 18%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 354 70% 42%;         /* #D72638 muted for dark */
+  --destructive-foreground: 0 0% 98%;
+  --input: 214 45% 18%;
+  --ring: 180 100% 45%;
+  --chart-1: 180 100% 45%;            /* cyan */
+  --chart-2: 43 34% 62%;              /* #BFAF7C gold */
+  --chart-3: 354 70% 50%;             /* #D72638 crimson */
+  --chart-4: 214 20% 65%;             /* muted blue-gray */
+  --chart-5: 152 69% 55%;             /* emerald */
 }
 
 @layer base {

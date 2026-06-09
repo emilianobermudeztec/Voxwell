@@ -47,7 +47,7 @@ export function PulmonologyChart({ data }: { data: PulmoPoint[] }) {
       </div>
 
       {hasBiPAP && (
-        <div className="bg-[#151E2E] rounded-xl border border-gray-800 p-4">
+        <div className="bg-[#0D2137] rounded-xl border border-gray-800 p-4">
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-gray-400 text-sm font-medium">Soporte Ventilatorio — Horas BiPAP/día</h4>
             <div className="flex items-center gap-3">

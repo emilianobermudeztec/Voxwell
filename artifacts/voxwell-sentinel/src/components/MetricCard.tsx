@@ -14,7 +14,7 @@ interface MetricCardProps {
 
 export function MetricCard({ title, value, unit, icon, trend }: MetricCardProps) {
   return (
-    <Card className="bg-[#151E2E] border-gray-800 backdrop-blur-sm shadow-xl">
+    <Card className="bg-[#0D2137] border-gray-800 backdrop-blur-sm shadow-xl">
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-medium text-gray-400">{title}</h3>

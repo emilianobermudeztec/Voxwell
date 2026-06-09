@@ -13,8 +13,8 @@ export default function PsychologyModule() {
   const patient = PATIENTS.mariana;
 
   return (
-    <div className="min-h-[100dvh] w-full bg-gray-50 dark:bg-[#0F1623] text-gray-900 dark:text-white pb-12 transition-colors duration-300">
-      <header className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#151E2E] sticky top-0 z-10 transition-colors duration-300">
+    <div className="min-h-[100dvh] w-full bg-gray-50 dark:bg-[#0A192F] text-gray-900 dark:text-white pb-12 transition-colors duration-300">
+      <header className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0D2137] sticky top-0 z-10 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link href="/clinical" className="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
@@ -35,7 +35,7 @@ export default function PsychologyModule() {
             <h2 className="text-2xl font-bold mb-2 text-gray-900 dark:text-white">{t("psych_ocean_title")}</h2>
             <p className="text-gray-500 dark:text-gray-400">{t("psych_ocean_desc")} {patient.name}</p>
           </div>
-          <div className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-8">
+          <div className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-8">
             <OceanTraitBar label={t("ocean_openness")} value={patient.ocean.openness} description={t("ocean_openness_desc")} colorClass="bg-sky-500" delay={0.1} />
             <OceanTraitBar label={t("ocean_conscientiousness")} value={patient.ocean.conscientiousness} description={t("ocean_conscientiousness_desc")} colorClass="bg-emerald-500" delay={0.2} />
             <OceanTraitBar label={t("ocean_extraversion")} value={patient.ocean.extraversion} description={t("ocean_extraversion_desc")} colorClass="bg-amber-500" delay={0.3} />
@@ -56,7 +56,7 @@ export default function PsychologyModule() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3 + idx * 0.1 }}
-                className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
+                className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
               >
                 <div className="flex items-center gap-2 mb-3">
                   <MessageSquareQuote className="w-5 h-5 text-gray-400" />

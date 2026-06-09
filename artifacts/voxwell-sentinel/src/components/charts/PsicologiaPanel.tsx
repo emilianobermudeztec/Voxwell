@@ -115,7 +115,7 @@ export function PsicologiaPanel({ sessions }: { sessions: ClinicalSession[] }) {
       </div>
 
       {hasPhq && (
-        <div className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
+        <div className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
             {es ? "PHQ-9 (Depresión) · GAD-7 (Ansiedad)" : "PHQ-9 (Depression) · GAD-7 (Anxiety)"}
           </p>
@@ -167,7 +167,7 @@ export function PsicologiaPanel({ sessions }: { sessions: ClinicalSession[] }) {
       )}
 
       {hasNeuro && (
-        <div className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
+        <div className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
             {es ? "Score Neurocognitivo (/100)" : "Neurocognitive Score (/100)"}
           </p>

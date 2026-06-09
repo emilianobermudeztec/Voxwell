@@ -92,7 +92,7 @@ export function NeurologiaPanel({ sessions }: { sessions: ClinicalSession[] }) {
         )}
       </div>
 
-      <div className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
+      <div className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
           {es ? "IKD (ms) · Backspace Rate (%)" : "IKD (ms) · Backspace Rate (%)"}
         </p>
@@ -127,7 +127,7 @@ export function NeurologiaPanel({ sessions }: { sessions: ClinicalSession[] }) {
       </div>
 
       {data.some((d) => d.dwell != null) && (
-        <div className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
+        <div className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
             {es ? "Dwell Time (ms) · Blink Rate (/min)" : "Dwell Time (ms) · Blink Rate (/min)"}
           </p>

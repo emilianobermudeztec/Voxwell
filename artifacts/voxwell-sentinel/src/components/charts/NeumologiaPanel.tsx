@@ -70,7 +70,7 @@ export function NeumologiaPanel({ sessions }: { sessions: ClinicalSession[] }) {
         )}
       </div>
 
-      <div className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
+      <div className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
           {es ? "FVC (%) · SpO₂ (%)" : "FVC (%) · SpO₂ (%)"}
         </p>
@@ -105,7 +105,7 @@ export function NeumologiaPanel({ sessions }: { sessions: ClinicalSession[] }) {
       </div>
 
       {hasBiPAP && (
-        <div className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
+        <div className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
             {es ? "Soporte BiPAP — Horas / noche" : "BiPAP Support — Hours / night"}
           </p>
@@ -133,7 +133,7 @@ export function NeumologiaPanel({ sessions }: { sessions: ClinicalSession[] }) {
       )}
 
       {hasTos && (
-        <div className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
+        <div className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
             {es ? "Eventos de Tos — Riesgo de Aspiración" : "Cough Events — Aspiration Risk"}
           </p>

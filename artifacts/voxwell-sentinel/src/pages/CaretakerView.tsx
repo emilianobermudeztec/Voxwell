@@ -343,7 +343,7 @@ export default function CaretakerView() {
         {/* ── Bitácora del Día ─────────────────────────────────────── */}
         <div className="bg-white dark:bg-[#1f1710] rounded-3xl border-2 border-gray-100 dark:border-orange-900/30 shadow-xl p-8 md:p-10">
           <div className="flex items-center gap-3 mb-7">
-            <ClipboardList className="w-7 h-7 text-[#178BB5]" />
+            <ClipboardList className="w-7 h-7 text-[#00E6E6]" />
             <h2 className="text-2xl font-bold text-gray-800 dark:text-white uppercase tracking-wider">
               {es ? "Bitácora del Día" : "Daily Log"}
             </h2>
@@ -363,7 +363,7 @@ export default function CaretakerView() {
                 className={`flex items-center gap-3 p-4 rounded-2xl border-2 text-left transition-all ${
                   checks[i]
                     ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-200"
-                    : "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:border-[#178BB5]/50"
+                    : "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:border-[#00E6E6]/50"
                 }`}
               >
                 <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
@@ -381,14 +381,14 @@ export default function CaretakerView() {
             onChange={(e) => setObservation(e.target.value)}
             placeholder={es ? "Observación libre (opcional)… ¿Cómo estuvo el día?" : "Free observation (optional)… How was the day?"}
             rows={3}
-            className="w-full rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 placeholder-gray-400 px-4 py-3 text-base resize-none focus:outline-none focus:border-[#178BB5] transition-colors mb-5"
+            className="w-full rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 placeholder-gray-400 px-4 py-3 text-base resize-none focus:outline-none focus:border-[#00E6E6] transition-colors mb-5"
           />
 
           <div className="flex items-center gap-4">
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#178BB5] hover:bg-[#1279a0] disabled:opacity-60 text-white font-bold text-base transition-all shadow-lg"
+              className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#00E6E6] hover:bg-[#00bfbf] disabled:opacity-60 text-white font-bold text-base transition-all shadow-lg"
             >
               {saving
                 ? <Loader2 className="w-5 h-5 animate-spin" />

@@ -1,2 +1,3 @@
 - [VoxWell i18n pattern](voxwell-i18n.md) — panels use useApp() internally for lang; i18n.ts holds UI keys; inline ternaries for panel-specific strings
 - [VoxWell Sugerencia algorithm](voxwell-interface-suggestion.md) — Worsening+keyboard only; runs of ≥3 consecutive qualifying sessions (IKD>700 AND backspace>0.25, gap≤2 weeks); flags all sessions in those runs
+- [VoxWell color palette](voxwell-palette.md) — Pantone palette: #00E6E6 primary, #0A192F bg-dark, #BFAF7C alert, #D72638 critical

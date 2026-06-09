@@ -52,7 +52,7 @@ export function AlertTimeline({ events, lang }: AlertTimelineProps) {
           return (
             <div key={idx} className="relative flex items-start gap-3">
               {/* Timeline dot */}
-              <div className={`absolute -left-6 mt-[5px] w-3 h-3 rounded-full border-2 border-[#0F1623] ${dotColor} z-10`} />
+              <div className={`absolute -left-6 mt-[5px] w-3 h-3 rounded-full border-2 border-[#0A192F] ${dotColor} z-10`} />
 
               <div className={`flex-1 flex items-start gap-3 rounded-lg border px-3 py-2.5 ${colorCls}`}>
                 <div className="flex-shrink-0 mt-0.5">

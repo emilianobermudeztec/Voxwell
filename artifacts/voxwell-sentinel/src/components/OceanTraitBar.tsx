@@ -20,7 +20,7 @@ export function OceanTraitBar({ label, value, description, colorClass, delay = 0
             <TooltipTrigger>
               <Info className="w-4 h-4 text-gray-500 hover:text-gray-300 transition-colors" />
             </TooltipTrigger>
-            <TooltipContent className="bg-[#151E2E] border-gray-700 text-gray-300">
+            <TooltipContent className="bg-[#0D2137] border-gray-700 text-gray-300">
               <p className="max-w-xs">{description}</p>
             </TooltipContent>
           </Tooltip>

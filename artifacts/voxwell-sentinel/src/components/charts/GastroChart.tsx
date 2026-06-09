@@ -54,7 +54,7 @@ export function GastroChart({ data, currentSwallow }: { data: GastroPoint[]; cur
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6" style={{ minHeight: 400 }}>
-        <div className="col-span-1 flex flex-col items-center justify-center bg-[#151E2E] rounded-xl border border-gray-800 py-6">
+        <div className="col-span-1 flex flex-col items-center justify-center bg-[#0D2137] rounded-xl border border-gray-800 py-6">
           <h4 className="text-gray-400 text-sm font-medium mb-4">Eficiencia Deglución Actual</h4>
           <div className="relative w-48 h-48">
             <ResponsiveContainer width="100%" height="100%">
@@ -88,7 +88,7 @@ export function GastroChart({ data, currentSwallow }: { data: GastroPoint[]; cur
           </div>
         </div>
 
-        <div className="col-span-1 lg:col-span-2 bg-[#151E2E] rounded-xl border border-gray-800 p-4">
+        <div className="col-span-1 lg:col-span-2 bg-[#0D2137] rounded-xl border border-gray-800 p-4">
           <h4 className="text-gray-400 text-sm font-medium mb-4">
             Degradación Histórica — {data.length} Sesiones Reales
           </h4>
@@ -128,7 +128,7 @@ export function GastroChart({ data, currentSwallow }: { data: GastroPoint[]; cur
       </div>
 
       {hasPorciones && (
-        <div className="bg-[#151E2E] rounded-xl border border-gray-800 p-4">
+        <div className="bg-[#0D2137] rounded-xl border border-gray-800 p-4">
           <div className="flex items-center justify-between mb-4">
             <h4 className="text-gray-400 text-sm font-medium">Nutrición y Alimentación</h4>
             <div className="flex items-center gap-3">

@@ -7,7 +7,7 @@ const STATUS_STYLES: Record<Status, { value: string; border: string; bg: string 
   amber:   { value: "text-amber-400",   border: "border-amber-500/30",   bg: "bg-amber-500/8"    },
   red:     { value: "text-red-400",     border: "border-red-500/30",     bg: "bg-red-500/8"      },
   teal:    { value: "text-teal-400",    border: "border-teal-500/30",    bg: "bg-teal-500/8"     },
-  blue:    { value: "text-[#178BB5]",   border: "border-[#178BB5]/30",   bg: "bg-[#178BB5]/8"    },
+  blue:    { value: "text-[#00E6E6]",   border: "border-[#00E6E6]/30",   bg: "bg-[#00E6E6]/8"    },
   neutral: { value: "text-gray-300",    border: "border-gray-700",       bg: "bg-gray-800/40"    },
 };
 

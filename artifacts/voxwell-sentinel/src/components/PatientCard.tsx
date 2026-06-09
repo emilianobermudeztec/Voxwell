@@ -36,7 +36,7 @@ export function PatientCard({
 
   const colorMap: Record<string, string> = {
     blue: "bg-blue-600",
-    teal: "bg-[#178BB5]",
+    teal: "bg-[#00E6E6]",
     purple: "bg-purple-600",
     gray: "bg-gray-600",
     rose: "bg-rose-600",
@@ -66,7 +66,7 @@ export function PatientCard({
 
   return (
     <Link href={`/clinical/${patientKey}`} className="block focus:outline-none" data-testid={`card-patient-${patientKey}`}>
-      <Card className="bg-white dark:bg-[#151E2E] border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 transition-all cursor-pointer group shadow-sm overflow-hidden">
+      <Card className="bg-white dark:bg-[#0D2137] border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 transition-all cursor-pointer group shadow-sm overflow-hidden">
         <CardContent className="p-6">
           <div className="flex items-center gap-6">
             <Avatar className="h-16 w-16 border-2 border-gray-200 dark:border-gray-800 shrink-0">

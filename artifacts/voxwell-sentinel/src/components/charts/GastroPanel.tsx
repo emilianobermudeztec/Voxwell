@@ -98,7 +98,7 @@ export function GastroPanel({ sessions }: { sessions: ClinicalSession[] }) {
       </div>
 
       {hasSwallow && (
-        <div className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
+        <div className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
             {es ? "Eficiencia Deglución (%) · Tiempo Alimentación (min)" : "Swallowing Efficiency (%) · Meal Time (min)"}
           </p>
@@ -134,7 +134,7 @@ export function GastroPanel({ sessions }: { sessions: ClinicalSession[] }) {
       )}
 
       {hasPorciones && (
-        <div className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
+        <div className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
             {es ? "Porciones / día" : "Portions / day"}
           </p>
@@ -162,7 +162,7 @@ export function GastroPanel({ sessions }: { sessions: ClinicalSession[] }) {
       )}
 
       {data.some((d) => d.consistencia) && (
-        <div className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
+        <div className="bg-white dark:bg-[#0D2137] border border-gray-200 dark:border-gray-800 rounded-xl p-4">
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
             {es ? "Evolución Consistencia Alimentaria" : "Food Consistency Timeline"}
           </p>
