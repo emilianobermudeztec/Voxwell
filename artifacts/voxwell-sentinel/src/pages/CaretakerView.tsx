@@ -6,6 +6,8 @@ import { useT } from "@/lib/i18n";
 import { AppControls } from "@/components/AppControls";
 import { usePatients, usePatientHistory } from "@/hooks/useLiveData";
 import type { ClinicalSession } from "@workspace/api-client-react";
+import { CaretakerChatbot } from "@/components/CaretakerChatbot";
+import { getElaProfile } from "@/data/faqKnowledge";
 
 // ── Inline helpers (previously exported from patients.ts) ──────────────────
 
@@ -231,6 +233,12 @@ export default function CaretakerView() {
             </div>
           )}
         </div>
+
+        <CaretakerChatbot
+          elaProfile={getElaProfile(staticPatient.tipo)}
+          lang={lang}
+          patientName={staticPatient.name}
+        />
 
         <div className="mt-auto pt-12 pb-8">
           <button
