@@ -10,6 +10,10 @@ import { GastroChart } from "@/components/charts/GastroChart";
 import { NeuroChart } from "@/components/charts/NeuroChart";
 import { BaselineChart } from "@/components/charts/BaselineChart";
 import { DigitalChart } from "@/components/charts/DigitalChart";
+import { NeumologiaPanel } from "@/components/charts/NeumologiaPanel";
+import { NeurologiaPanel } from "@/components/charts/NeurologiaPanel";
+import { PsicologiaPanel } from "@/components/charts/PsicologiaPanel";
+import { GastroPanel } from "@/components/charts/GastroPanel";
 import { motion } from "framer-motion";
 import { useApp } from "@/contexts/AppContext";
 import { useT } from "@/lib/i18n";
@@ -157,29 +161,59 @@ export default function PatientDetail() {
 
       <main className="max-w-7xl mx-auto px-6 py-8">
         <Tabs defaultValue="resumen" className="w-full">
-          <TabsList className="bg-gray-100 dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 p-1 mb-8">
-            <TabsTrigger
-              value="resumen"
-              className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400"
-              data-testid="tab-summary"
-            >
-              {t("tab_summary")}
-            </TabsTrigger>
-            <TabsTrigger
-              value="dashboard"
-              className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400"
-              data-testid="tab-dashboard"
-            >
-              {t("tab_dashboard")}
-            </TabsTrigger>
-            <TabsTrigger
-              value="historico"
-              className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400"
-              data-testid="tab-history"
-            >
-              {t("tab_history")}
-            </TabsTrigger>
-          </TabsList>
+          <div className="overflow-x-auto mb-8">
+            <TabsList className="bg-gray-100 dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 p-1 inline-flex min-w-max w-full">
+              <TabsTrigger
+                value="resumen"
+                className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400 whitespace-nowrap"
+                data-testid="tab-summary"
+              >
+                {t("tab_summary")}
+              </TabsTrigger>
+              <TabsTrigger
+                value="dashboard"
+                className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400 whitespace-nowrap"
+                data-testid="tab-dashboard"
+              >
+                {t("tab_dashboard")}
+              </TabsTrigger>
+              <TabsTrigger
+                value="neumologia"
+                className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400 whitespace-nowrap"
+              >
+                <Wind className="w-3.5 h-3.5 mr-1.5 inline" />
+                Neumología
+              </TabsTrigger>
+              <TabsTrigger
+                value="neurologia"
+                className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400 whitespace-nowrap"
+              >
+                <Keyboard className="w-3.5 h-3.5 mr-1.5 inline" />
+                Neurología
+              </TabsTrigger>
+              <TabsTrigger
+                value="psicologia"
+                className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400 whitespace-nowrap"
+              >
+                <Brain className="w-3.5 h-3.5 mr-1.5 inline" />
+                Psicología
+              </TabsTrigger>
+              <TabsTrigger
+                value="gastro"
+                className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400 whitespace-nowrap"
+              >
+                <Heart className="w-3.5 h-3.5 mr-1.5 inline" />
+                Gastro
+              </TabsTrigger>
+              <TabsTrigger
+                value="historico"
+                className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400 whitespace-nowrap"
+                data-testid="tab-history"
+              >
+                {t("tab_history")}
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
           <TabsContent value="resumen">
             <motion.div
@@ -331,6 +365,54 @@ export default function PatientDetail() {
                     </div>
                   )}
                 </div>
+              )}
+            </motion.div>
+          </TabsContent>
+
+          <TabsContent value="neumologia">
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+              className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
+            >
+              {historyLoading ? (
+                <div className="flex items-center justify-center py-16"><Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" /></div>
+              ) : (
+                <NeumologiaPanel sessions={sessions} />
+              )}
+            </motion.div>
+          </TabsContent>
+
+          <TabsContent value="neurologia">
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+              className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
+            >
+              {historyLoading ? (
+                <div className="flex items-center justify-center py-16"><Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" /></div>
+              ) : (
+                <NeurologiaPanel sessions={sessions} />
+              )}
+            </motion.div>
+          </TabsContent>
+
+          <TabsContent value="psicologia">
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+              className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
+            >
+              {historyLoading ? (
+                <div className="flex items-center justify-center py-16"><Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" /></div>
+              ) : (
+                <PsicologiaPanel sessions={sessions} />
+              )}
+            </motion.div>
+          </TabsContent>
+
+          <TabsContent value="gastro">
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+              className="bg-white dark:bg-[#151E2E] border border-gray-200 dark:border-gray-800 rounded-xl p-6"
+            >
+              {historyLoading ? (
+                <div className="flex items-center justify-center py-16"><Loader2 className="w-8 h-8 text-[#178BB5] animate-spin" /></div>
+              ) : (
+                <GastroPanel sessions={sessions} />
               )}
             </motion.div>
           </TabsContent>
