@@ -13,7 +13,8 @@ export function TrendCard({ trend, lang }: TrendCardProps) {
   // worseWhenHigher=false → up=good (green), down=bad (red)
   const getDeltaColor = () => {
     if (trend.deltaPercent == null) return "text-gray-500";
-    if (trend.deltaPercent === 0) return "text-gray-400";
+    // 0 = stable = non-worsening = green (spec: "verde si mejora o estable")
+    if (trend.deltaPercent === 0) return "text-emerald-400";
     const goingUp = trend.deltaPercent > 0;
     const isWorsening = trend.worseWhenHigher ? goingUp : !goingUp;
     return isWorsening ? "text-red-400" : "text-emerald-400";

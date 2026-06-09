@@ -309,7 +309,7 @@ export default function PatientDetail() {
                     <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
                       {lang === "es" ? "Tendencias — vs. hace 4 semanas" : "Trends — vs. 4 weeks ago"}
                     </h3>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                       {trends.map((tr) => (
                         <TrendCard key={tr.key} trend={tr} lang={lang} />
                       ))}

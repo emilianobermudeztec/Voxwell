@@ -41,8 +41,15 @@ interface MetricCfg {
   /** Transform raw value to display value (e.g. 0-1 → 0-100 for backspaceRate) */
   toDisplay: (v: number) => number;
   iconKey: string;
+  /** Include this metric in computeTrends (trend cards). Default: true. */
+  showTrend: boolean;
+  /** Include this metric in detectAlerts. Default: true. */
+  alertable: boolean;
 }
 
+// Spec-defined sets:
+//   Trend cards : FVC, BPM, Swallow, IKD, Dwell, Backspace
+//   Alert events: FVC, Swallow, Backspace, BPM, Dwell, SpO₂
 const METRICS: MetricCfg[] = [
   {
     key: "fvcPercent",
@@ -53,6 +60,8 @@ const METRICS: MetricCfg[] = [
     severity: "critical",
     toDisplay: (v) => v,
     iconKey: "wind",
+    showTrend: true,
+    alertable: true,
   },
   {
     key: "bpmPromedio",
@@ -63,6 +72,8 @@ const METRICS: MetricCfg[] = [
     severity: "warning",
     toDisplay: (v) => v,
     iconKey: "heart",
+    showTrend: true,
+    alertable: true,
   },
   {
     key: "swallowEfficiency",
@@ -73,6 +84,8 @@ const METRICS: MetricCfg[] = [
     severity: "critical",
     toDisplay: (v) => v,
     iconKey: "utensils",
+    showTrend: true,
+    alertable: true,
   },
   {
     key: "ikdMs",
@@ -83,6 +96,8 @@ const METRICS: MetricCfg[] = [
     severity: "warning",
     toDisplay: (v) => v,
     iconKey: "keyboard",
+    showTrend: true,
+    alertable: false, // in trend cards only; not in clinical alert set
   },
   {
     key: "dwellTimeMs",
@@ -93,16 +108,8 @@ const METRICS: MetricCfg[] = [
     severity: "warning",
     toDisplay: (v) => v,
     iconKey: "eye",
-  },
-  {
-    key: "blinkRatePm",
-    label: "Blink Rate",
-    unit: "/min",
-    worseWhenHigher: false,
-    threshold: 12,
-    severity: "warning",
-    toDisplay: (v) => v,
-    iconKey: "eye",
+    showTrend: true,
+    alertable: true,
   },
   {
     key: "spo2Nocturna",
@@ -113,6 +120,8 @@ const METRICS: MetricCfg[] = [
     severity: "critical",
     toDisplay: (v) => v,
     iconKey: "activity",
+    showTrend: false, // in alert events only; not in trend card set
+    alertable: true,
   },
   {
     key: "backspaceRate",
@@ -123,6 +132,8 @@ const METRICS: MetricCfg[] = [
     severity: "warning",
     toDisplay: (v) => v * 100,
     iconKey: "clock",
+    showTrend: true,
+    alertable: true,
   },
 ];
 
@@ -132,7 +143,7 @@ function isBadValue(raw: number, cfg: MetricCfg): boolean {
   return cfg.worseWhenHigher ? raw > cfg.threshold : raw < cfg.threshold;
 }
 
-function deltaPercent(current: number, previous: number): number {
+function pctDelta(current: number, previous: number): number {
   if (previous === 0) return 0;
   return ((current - previous) / Math.abs(previous)) * 100;
 }
@@ -140,16 +151,19 @@ function deltaPercent(current: number, previous: number): number {
 // ── computeTrends ─────────────────────────────────────────────────────────────
 
 /**
- * For each metric present in the session history, compute:
+ * For each trend-card metric present in the session history, compute:
  *   • current value (most recent session)
- *   • previous value (~4 sessions back — the closest to semana-4)
+ *   • previous value (session at/before semana - 4 — strictly ≥4 weeks back)
  *   • delta %
  * Returns only metrics that have at least one data point.
+ * `insufficientData` is true when no session exists at least 4 semanas before the current one.
  */
 export function computeTrends(sessions: ClinicalSession[]): TrendResult[] {
   const results: TrendResult[] = [];
 
   for (const cfg of METRICS) {
+    if (!cfg.showTrend) continue;
+
     const valid = sessions.filter((s) => (s[cfg.key] as number | null | undefined) != null);
     if (valid.length === 0) continue;
 
@@ -157,42 +171,42 @@ export function computeTrends(sessions: ClinicalSession[]): TrendResult[] {
     const currentRaw = currentSession[cfg.key] as number;
     const currentWeek = currentSession.semana ?? null;
 
-    // Look for a session whose semana ≈ currentWeek - 4, searching backward
+    // Find the latest session whose semana ≤ currentWeek - 4 (strict 4-week minimum)
     let previousSession: ClinicalSession | null = null;
-    if (currentWeek != null && valid.length >= 2) {
-      const targetWeek = currentWeek - 4;
-      // Prefer the session closest to targetWeek without going over (and not the current session)
+    if (currentWeek != null) {
+      const cutoff = currentWeek - 4;
       for (let i = valid.length - 2; i >= 0; i--) {
         const sw = valid[i].semana ?? Infinity;
-        if (sw <= targetWeek) {
+        if (sw <= cutoff) {
           previousSession = valid[i];
           break;
         }
       }
-      // If nothing ≤ targetWeek, take the oldest available (even if < 4 weeks apart)
-      if (!previousSession) {
-        previousSession = valid[0];
-      }
     }
 
-    const previousRaw = previousSession ? (previousSession[cfg.key] as number) : null;
+    // Sufficient history only when we found a session at ≥4-week distance
+    const hasAdequateHistory = previousSession != null;
+    const previousRaw = hasAdequateHistory ? (previousSession![ cfg.key] as number) : null;
     const previousWeek = previousSession?.semana ?? null;
 
-    const delta =
-      previousRaw != null ? deltaPercent(currentRaw, previousRaw) : null;
+    const delta = hasAdequateHistory && previousRaw != null
+      ? parseFloat(pctDelta(currentRaw, previousRaw).toFixed(1))
+      : null;
 
     results.push({
       key: cfg.key as string,
       label: cfg.label,
       unit: cfg.unit,
       currentDisplay: parseFloat(cfg.toDisplay(currentRaw).toFixed(1)),
-      previousDisplay: previousRaw != null ? parseFloat(cfg.toDisplay(previousRaw).toFixed(1)) : null,
+      previousDisplay: hasAdequateHistory && previousRaw != null
+        ? parseFloat(cfg.toDisplay(previousRaw).toFixed(1))
+        : null,
       currentWeek,
       previousWeek,
-      deltaPercent: delta != null ? parseFloat(delta.toFixed(1)) : null,
+      deltaPercent: delta,
       worseWhenHigher: cfg.worseWhenHigher,
       isBad: isBadValue(currentRaw, cfg),
-      insufficientData: valid.length < 2,
+      insufficientData: !hasAdequateHistory,
     });
   }
 
@@ -202,14 +216,16 @@ export function computeTrends(sessions: ClinicalSession[]): TrendResult[] {
 // ── detectAlerts ─────────────────────────────────────────────────────────────
 
 /**
- * Scan session history and emit an AlertEvent every time a metric crosses its
- * clinical threshold (either into the "bad" zone or back to "ok").
+ * Scan session history and emit an AlertEvent every time an alertable metric
+ * crosses its clinical threshold (into the "bad" zone or back to "ok").
  * Events are sorted chronologically by semana.
  */
 export function detectAlerts(sessions: ClinicalSession[]): AlertEvent[] {
   const events: AlertEvent[] = [];
 
   for (const cfg of METRICS) {
+    if (!cfg.alertable) continue;
+
     const valid = sessions
       .filter((s) => (s[cfg.key] as number | null | undefined) != null)
       .sort((a, b) => (a.semana ?? 0) - (b.semana ?? 0));
@@ -226,7 +242,6 @@ export function detectAlerts(sessions: ClinicalSession[]): AlertEvent[] {
       const prevDisplayVal = cfg.toDisplay(valid[i - 1][cfg.key] as number).toFixed(1);
 
       if (!prevBad && currBad) {
-        // Crossed into bad zone
         const dir = cfg.worseWhenHigher ? "↑" : "↓";
         events.push({
           semana,
@@ -237,7 +252,6 @@ export function detectAlerts(sessions: ClinicalSession[]): AlertEvent[] {
           description: `${cfg.label} ${dir} ${prevDisplayVal}→${displayVal}${cfg.unit} (umbral ${cfg.toDisplay(cfg.threshold).toFixed(0)}${cfg.unit})`,
         });
       } else if (prevBad && !currBad) {
-        // Recovered
         const dir = cfg.worseWhenHigher ? "↓" : "↑";
         events.push({
           semana,
