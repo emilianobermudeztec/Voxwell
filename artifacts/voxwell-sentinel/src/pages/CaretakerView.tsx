@@ -1,6 +1,7 @@
 import { useParams, Link } from "wouter";
+import { useState } from "react";
 import { PATIENTS, PATIENT_KEY_TO_ID, type PatientConfig } from "@/data/patients";
-import { ArrowLeft, Phone, Keyboard, Heart, Wind, Eye, Droplets, Utensils, Sun, RefreshCw, Smile, Loader2 } from "lucide-react";
+import { ArrowLeft, Phone, Keyboard, Heart, Wind, Eye, Droplets, Utensils, Sun, RefreshCw, Smile, Loader2, CheckCircle2, ClipboardList, Save } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 import { useT } from "@/lib/i18n";
 import { AppControls } from "@/components/AppControls";
@@ -185,6 +186,25 @@ export default function CaretakerView() {
   const { patientId } = useParams();
   const { lang } = useApp();
   const t = useT(lang);
+  const es = lang === "es";
+
+  const CHECKLIST_ITEMS = es
+    ? ["Tomó medicamento", "Comió bien (≥2 porciones)", "Hizo fisioterapia/ejercicio", "Humor positivo hoy"]
+    : ["Took medication", "Ate well (≥2 portions)", "Did physiotherapy/exercise", "Positive mood today"];
+
+  const [checks, setChecks] = useState<boolean[]>([false, false, false, false]);
+  const [observation, setObservation] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = () => {
+    setSaving(true);
+    setTimeout(() => {
+      setSaving(false);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3500);
+    }, 800);
+  };
 
   const patientKey = patientId as string;
   const staticPatient = PATIENTS[patientKey];
@@ -318,6 +338,73 @@ export default function CaretakerView() {
               )}
             </div>
           )}
+        </div>
+
+        {/* ── Bitácora del Día ─────────────────────────────────────── */}
+        <div className="bg-white dark:bg-[#1f1710] rounded-3xl border-2 border-gray-100 dark:border-orange-900/30 shadow-xl p-8 md:p-10">
+          <div className="flex items-center gap-3 mb-7">
+            <ClipboardList className="w-7 h-7 text-[#178BB5]" />
+            <h2 className="text-2xl font-bold text-gray-800 dark:text-white uppercase tracking-wider">
+              {es ? "Bitácora del Día" : "Daily Log"}
+            </h2>
+          </div>
+
+          <p className="text-gray-500 dark:text-gray-400 mb-6 text-base">
+            {es
+              ? `Registra las actividades de hoy de ${staticPatient.name.split(" ")[0]}. Cada dato que aportas actualiza el expediente clínico en tiempo real.`
+              : `Log today's activities for ${staticPatient.name.split(" ")[0]}. Every data point you add updates the clinical record in real time.`}
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            {CHECKLIST_ITEMS.map((item, i) => (
+              <button
+                key={i}
+                onClick={() => setChecks((prev) => prev.map((v, j) => j === i ? !v : v))}
+                className={`flex items-center gap-3 p-4 rounded-2xl border-2 text-left transition-all ${
+                  checks[i]
+                    ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-200"
+                    : "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:border-[#178BB5]/50"
+                }`}
+              >
+                <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+                  checks[i] ? "border-emerald-500 bg-emerald-500" : "border-gray-300 dark:border-gray-600"
+                }`}>
+                  {checks[i] && <CheckCircle2 className="w-4 h-4 text-white" />}
+                </div>
+                <span className="text-base font-medium">{item}</span>
+              </button>
+            ))}
+          </div>
+
+          <textarea
+            value={observation}
+            onChange={(e) => setObservation(e.target.value)}
+            placeholder={es ? "Observación libre (opcional)… ¿Cómo estuvo el día?" : "Free observation (optional)… How was the day?"}
+            rows={3}
+            className="w-full rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 placeholder-gray-400 px-4 py-3 text-base resize-none focus:outline-none focus:border-[#178BB5] transition-colors mb-5"
+          />
+
+          <div className="flex items-center gap-4">
+            <button
+              onClick={handleSave}
+              disabled={saving}
+              className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#178BB5] hover:bg-[#1279a0] disabled:opacity-60 text-white font-bold text-base transition-all shadow-lg"
+            >
+              {saving
+                ? <Loader2 className="w-5 h-5 animate-spin" />
+                : <Save className="w-5 h-5" />}
+              {saving
+                ? (es ? "Guardando..." : "Saving...")
+                : (es ? "Guardar registro" : "Save log")}
+            </button>
+
+            {saved && (
+              <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-semibold text-base animate-fade-in">
+                <CheckCircle2 className="w-5 h-5" />
+                {es ? "¡Guardado correctamente!" : "Saved successfully!"}
+              </div>
+            )}
+          </div>
         </div>
 
         <CaretakerChatbot

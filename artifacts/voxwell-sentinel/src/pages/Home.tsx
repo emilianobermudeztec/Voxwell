@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { Stethoscope, HeartHandshake } from "lucide-react";
+// HeartHandshake still used in caretaker card
 import { motion } from "framer-motion";
 import { useApp } from "@/contexts/AppContext";
 import { useT } from "@/lib/i18n";
@@ -19,13 +20,13 @@ export default function Home() {
       {/* Center content */}
       <div className="flex-1 flex flex-col items-center justify-center px-6">
         <div className="text-center mb-10">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <HeartHandshake className="w-10 h-10 text-[#178BB5]" />
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white tracking-tight">
-              VoxWell Sentinel
-            </h1>
+          <div className="flex items-center justify-center mb-6">
+            <img
+              src="/voxwell-logo.png"
+              alt="VoxWell Sentinel"
+              className="h-52 md:h-64 w-auto object-contain drop-shadow-2xl"
+            />
           </div>
-          <p className="text-lg text-gray-600 dark:text-gray-400 font-medium">{t("home_subtitle")}</p>
           <p className="text-sm text-gray-400 dark:text-gray-600 mt-2">{t("home_select_profile")}</p>
         </div>
 

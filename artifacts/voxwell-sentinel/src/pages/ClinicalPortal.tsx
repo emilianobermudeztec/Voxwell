@@ -129,8 +129,8 @@ export default function ClinicalPortal() {
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div className="w-px h-6 bg-gray-200 dark:bg-gray-800" />
-            <div className="flex items-center gap-2">
-              <Activity className="w-6 h-6 text-[#178BB5]" />
+            <div className="flex items-center gap-3">
+              <img src="/voxwell-logo.png" alt="VoxWell Sentinel" className="h-8 w-auto object-contain" />
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">{t("clinical_title")}</h1>
             </div>
           </div>

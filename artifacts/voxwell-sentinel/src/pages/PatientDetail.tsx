@@ -388,6 +388,58 @@ export default function PatientDetail() {
                   {lang === "es" ? "Sin datos de sesión disponibles" : "No session data available"}
                 </div>
               )}
+
+              {hasInterfaceSuggestion && (
+                <div className="col-span-full mt-4">
+                  <div className="rounded-xl border-2 border-amber-400/40 bg-amber-50 dark:bg-amber-900/10 p-6">
+                    <div className="flex items-center gap-2 mb-4">
+                      <Eye className="w-5 h-5 text-amber-500" />
+                      <h3 className="text-base font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider">
+                        {lang === "es" ? "Pasos Siguientes — Transición a Eye-Tracking" : "Next Steps — Eye-Tracking Migration"}
+                      </h3>
+                    </div>
+                    <p className="text-sm text-amber-800 dark:text-amber-200 mb-5">
+                      {lang === "es"
+                        ? "El patrón de uso de las últimas semanas sugiere que el paciente podría beneficiarse de migrar a interfaz ocular. A continuación se describe el protocolo recomendado:"
+                        : "Recent usage patterns suggest the patient may benefit from migrating to eye-tracking input. The recommended protocol is:"}
+                    </p>
+                    <ol className="space-y-3">
+                      {(lang === "es"
+                        ? [
+                            { step: "1", title: "Evaluación clínica de fatiga digital", desc: "Revisar IKD, Backspace Rate y dwell time con el equipo de neurología para confirmar indicación formal.", status: "active" },
+                            { step: "2", title: "Solicitud de dispositivo Eye-Tracking", desc: "Gestionar con el equipo TecSalud la adquisición o préstamo del dispositivo (Tobii PCEye / EyeGaze Edge).", status: "pending" },
+                            { step: "3", title: "Configuración y calibración inicial", desc: "Sesión presencial de calibración ocular con el logopeda/TO. Duración estimada: 45 min.", status: "pending" },
+                            { step: "4", title: "Período de entrenamiento supervisado (2 semanas)", desc: "Uso paralelo teclado + eye-tracking. El sistema registra métricas comparativas automáticamente.", status: "pending" },
+                            { step: "5", title: "Migración completa", desc: "Desactivación del acceso por teclado físico. Seguimiento semanal durante 4 semanas post-migración.", status: "pending" },
+                          ]
+                        : [
+                            { step: "1", title: "Clinical digital fatigue assessment", desc: "Review IKD, Backspace Rate and dwell time with the neurology team for formal indication.", status: "active" },
+                            { step: "2", title: "Eye-tracking device request", desc: "Coordinate device acquisition or loan with the TecSalud team (Tobii PCEye / EyeGaze Edge).", status: "pending" },
+                            { step: "3", title: "Initial setup and calibration", desc: "In-person ocular calibration session with speech therapist / OT. Estimated duration: 45 min.", status: "pending" },
+                            { step: "4", title: "Supervised training period (2 weeks)", desc: "Parallel use of keyboard + eye-tracking. System records comparative metrics automatically.", status: "pending" },
+                            { step: "5", title: "Full migration", desc: "Physical keyboard access disabled. Weekly follow-up for 4 weeks post-migration.", status: "pending" },
+                          ]
+                      ).map((item) => (
+                        <li key={item.step} className="flex gap-3">
+                          <div className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold mt-0.5 ${
+                            item.status === "active"
+                              ? "bg-amber-500 text-white"
+                              : "bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400"
+                          }`}>
+                            {item.status === "active" ? "→" : item.step}
+                          </div>
+                          <div>
+                            <p className={`text-sm font-semibold ${item.status === "active" ? "text-amber-800 dark:text-amber-200" : "text-gray-700 dark:text-gray-300"}`}>
+                              {item.title}
+                            </p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{item.desc}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+              )}
             </motion.div>
           </TabsContent>
 
