@@ -1,0 +1,61 @@
+Actúa como Diseñador de Arquitectura de Datos Clínicos y Desarrollador Backend Senior para "VoxWell Sentinel | Powered by TecSalud". Vamos a modificar y expandir nuestro pipeline de datos en Python (Pandas) para procesar los archivos 'VoxWell_Sentinel_Longitudinal_v3.xlsx' y 'simulations.json' correspondientes a nuestros 5 pacientes héroes (PT-001 a PT-005) a lo largo de 28 semanas. 
+
+El objetivo es inyectar nuevas reglas de negocio clínico, estructurar la lógica para un Dashboard Multitablero (Especialidades + Home) y programar las funciones de la app móvil del Caretaker. El script debe exportar un único archivo CSV unificado llamado 'VoxWell_Sentinel_Dashboard_Ready.csv' que cumpla estrictamente con las siguientes especificaciones:
+
+---
+
+### 1. RESTRUCTURACIÓN CRONOLÓGICA Y COMPATIBILIDAD DE FILTROS (LOOKER STUDIO)
+- Asegura que el archivo de salida contenga la columna 'Timestamp' mapeada con fechas reales consecutivas semanales (formato YYYY-MM-DD).
+- Esta columna debe ser perfectamente compatible en Looker Studio para habilitar el uso de los controles de filtros temporales dinámicos del cliente: "Últimos 7 días", "Últimas 2 semanas", "Último mes", "Últimos 3 meses" y "6 meses (Longitudinal Completo)".
+- Integra la funcionalidad nativa de exportación agregando un log limpio que valide que la data está lista para "Exportación a CSV/Excel de Grado Clínico".
+
+---
+
+### 2. ARQUITECTURA DE DATOS PARA LOS TABLEROS INDEPENDIENTES (POR PACIENTE Y ESPECIALIDAD)
+El CSV final debe contener todas las dimensiones y métricas necesarias para segmentar el Looker Studio en un Menú Lateral con las siguientes 5 pestañas independientes:
+
+A) PESTAÑA: HOME CLÍNICO GENERAL (Triage de Emergencias)
+- Mantén o calcula el 'Score_Alerta_IA' (0 a 100).
+- Genera una columna llamada `Razon_Triage_Inmediato`. Si un paciente tiene 'Nivel_Urgencia' == 3 o 'Score_Alerta_IA' > 75 en la semana evaluada, concatena sus peores métricas en un texto humano explicativo. (Ej. para PT-002: "ALERTA CRÍTICA BULBAR: Eficiencia de deglución en 0.48, requiere más de 70 min para comer y el modelo NLP detectó pánico por ahogo.").
+- Incluye una columna con el enlace indexado de acción ("Quick Click") para redirigir al médico desde el Home directo al expediente especializado del paciente.
+
+B) PESTAÑA: GASTROENTEROLÓGIA Y NUTRICIÓN (Bitácora de Alimentación y Cuidado)
+Modifica esta sección simulando la interacción diaria de la app del cuidador, agregando 3 columnas semanales:
+- `Porciones_Comida_Dia` (Numérico): En pacientes estables se mantiene en 3 o 4. En pacientes críticos bulbares (PT-002 Mariana) decae progresivamente de 4.0 a 1.5 porciones hacia la semana 28, correlacionando con la caída de 'Swallow_Efficiency'.
+- `Tiempo_Alimentacion_Min` (Numérico): Minutos que tarda en comer. Para PT-002, sube drásticamente de 25 a 80 minutos en las etapas finales debido a la disfagia.
+- `Consistencia_Alimento` (String): Asigna dinámicamente según la semana del paciente: "Sólida Regular", "Dieta Suave", "Puré Espeso", o "Líquidos con Espesante".
+
+C) PESTAÑA: NEUMOLOGÍA (Función Pulmonar Avanzada)
+- Asegura las variables `FVC_Percent` y `SpO2_Nocturna` con sus decaimientos progresivos en pacientes 'Worsening'.
+- Agrega la columna `Horas_Uso_BiPAP` (Decimal): Si el `FVC_Percent` cae por debajo de 0.60, calcula las horas de soporte ventilatorio nocturno (iniciando en 2.0 horas hasta subir a 8.0 horas diarias en fases terminales para Layla PT-001 y Mariana PT-002).
+- Agrega la columna `Eventos_Tos` semanal como indicador de riesgo de aspiración.
+
+D) PESTAÑA: NEUROLOGÍA CLÍNICA (Biomarcadores de Interfaz de Hardware y Varianza)
+- Agrega la columna `Indice_Adherencia_Lectura` (Decimal 0.0 a 1.0) para mapear el uso del hardware. Introduce los Data Gaps (valores vacíos NaN) obligatorios por fatiga muscular extrema para PT-003 (Marco Rossi): 0% nulos en semanas 1-8, 40% en semanas 9-18, y 80% en semanas 19-28.
+- Mantén el rastreo de `IKD_ms` (tecleo) y `Dwell_Time_ms` (ojos) para medir la degradación motora.
+
+E) PESTAÑA: NEUROPSICOLOGÍA / SALUD MENTAL
+- Vincula de forma limpia la evolución semanal de `PHQ9_Proxy` (Depresión) y `GAD7_Proxy` (Ansiedad).
+- Mapea el campo `Ultimo_Mensaje_Texto` extraído del JSON para emparejar la analítica cualitativa (NLP) con las gráficas cuantitativas temporales.
+
+---
+
+### 3. ALGORITMO DE TRANSICIÓN CLÍNICA DE HARDWARE
+- Programa un algoritmo predictivo que evalúe la fatiga en extremidades superiores.
+- REGLA: Si un paciente tiene trayectoria 'Worsening', su método de entrada actual es 'Tecleo Adaptado' (como PT-001 y PT-005) y durante 3 semanas consecutivas registra un `IKD_ms` > 700 ms Y un `Backspace_Rate` > 0.25, el script debe inyectar una bandera en una nueva columna llamada `Sugerencia_Cambio_Interfaz` con el valor "MIGRAR A EYE-TRACKING". De lo contrario, dejar como "Mantener Interfaz Actual".
+
+---
+
+### 4. ECOSISTEMA Y RECOMPENSAS DEL CARETAKER (Engagement de la App Móvil)
+Para asegurar el uso diario de la aplicación por parte del familiar/cuidador, genera una columna de texto automatizada llamada `Mensaje_Incentivo_CareTaker` basada en las métricas de la semana:
+- Si el cuidador registró los datos de alimentación completos, genera un mensaje personalizado de refuerzo positivo y validación clínica. 
+- Ejemplos: 
+  * Para Margaret (PT-005): "¡Gran trabajo hoy, Margaret! Gracias a que registraste la porciones de comida de Derek, redujimos su tasa de error. El neurólogo de TecSalud ya tiene el reporte listo. ¡Estás haciéndolo increíble!"
+  * Para Fatima (PT-001): "Fatima, hoy Layla mostró un alto nivel de aislamiento en sus textos. Tu bitácora de cuidado es vital: el checklist de hoy prioriza tiempo de calidad libre de pantallas. Pon su música favorita de Umm Kulthum."
+
+---
+
+### 5. BRANDING CORPORATIVO E IDENTIDAD VISUAL
+Configura las salidas de datos y agrega comentarios de arquitectura en el código para que el diseño del tablero refleje la identidad de VoxWell y sus aliados comerciales:
+- Co-Branding: El sistema debe etiquetarse en los encabezados de datos como "VoxWell Sentinel | Powered by TecSalud".
+- Paleta de Colores de la Fundación Scott Morgan: Añade una sección de comentarios de documentación en el script especificando que las alertas del DataFrame corresponden a: Fondo Oscuro (#0B0C10), Acento Azul/Cian Scott Morgan (#66FCF1) para métricas estables, Amarillo (#EAA92A) para alertas y Rojo Carmesí (#FF2E63) para triage crítico.
