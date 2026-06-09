@@ -1,7 +1,7 @@
 import { useParams, Link } from "wouter";
 import { useState, useMemo } from "react";
 import { PATIENTS, PATIENT_KEY_TO_ID, formatWeek } from "@/data/patients";
-import { ArrowLeft, Heart, Wind, Keyboard, Brain, Clock, AlertTriangle, Loader2, ChevronLeft, ChevronRight, Eye, Activity } from "lucide-react";
+import { ArrowLeft, Heart, Wind, Keyboard, Brain, Clock, AlertTriangle, Loader2, ChevronLeft, ChevronRight, Eye, Activity, Download } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MetricCard } from "@/components/MetricCard";
@@ -23,6 +23,32 @@ import type { ClinicalSession } from "@workspace/api-client-react";
 import { TrendCard } from "@/components/TrendCard";
 import { AlertTimeline } from "@/components/AlertTimeline";
 import { computeTrends, detectAlerts } from "@/lib/clinicalTrends";
+
+function computeInterfaceSuggestions(
+  sessions: ClinicalSession[],
+  trajectory: string,
+  inputMethod: string
+): Set<number> {
+  const flagged = new Set<number>();
+  if (trajectory !== "Worsening" || inputMethod !== "keyboard") return flagged;
+  const sorted = [...sessions]
+    .filter((s) => s.semana != null)
+    .sort((a, b) => (a.semana ?? 0) - (b.semana ?? 0));
+  const qualifying = sorted.filter((s) => (s.ikdMs ?? 0) > 700 && (s.backspaceRate ?? 0) > 0.25);
+  if (qualifying.length < 3) return flagged;
+  let run: typeof qualifying = [qualifying[0]];
+  for (let i = 1; i < qualifying.length; i++) {
+    const gap = (qualifying[i].semana ?? 0) - (qualifying[i - 1].semana ?? 0);
+    if (gap <= 2) {
+      run.push(qualifying[i]);
+    } else {
+      if (run.length >= 3) run.forEach((s) => s.semana != null && flagged.add(s.semana));
+      run = [qualifying[i]];
+    }
+  }
+  if (run.length >= 3) run.forEach((s) => s.semana != null && flagged.add(s.semana));
+  return flagged;
+}
 
 export default function PatientDetail() {
   const { patientId } = useParams();
@@ -127,6 +153,47 @@ export default function PatientDetail() {
   const trends = useMemo(() => computeTrends(sessions), [sessions]);
   const alertEvents = useMemo(() => detectAlerts(sessions), [sessions]);
 
+  const suggestedWeeks = useMemo(
+    () => computeInterfaceSuggestions(sessions, staticPatient.trajectory, staticPatient.inputMethod),
+    [sessions, staticPatient.trajectory, staticPatient.inputMethod]
+  );
+  const hasInterfaceSuggestion = suggestedWeeks.size > 0;
+
+  const exportCSV = () => {
+    const headers = [
+      "Semana","Etapa","BPM","SpO2_%","IKD_ms","FVC_%","DwellTime_ms","BlinkRate_pm",
+      "Swallow_%","Backspace_%","Neurocognitiva","PHQ9","GAD7","ALSFRS_R_Resp",
+      "BiPAP_h_noche","Eventos_Tos","Porciones_dia","Tiempo_Alimentacion_min",
+      "Consistencia","Score_IA","Nivel_Urgencia","Sugerencia_Cambio_Interfaz",
+    ];
+    const rows = [...sessions]
+      .sort((a, b) => (a.semana ?? 0) - (b.semana ?? 0))
+      .map((s) => [
+        s.semana ?? "", s.etapa ?? "", s.bpmPromedio?.toFixed(1) ?? "",
+        s.spo2Nocturna?.toFixed(1) ?? "", s.ikdMs?.toFixed(0) ?? "",
+        s.fvcPercent?.toFixed(1) ?? "", s.dwellTimeMs?.toFixed(0) ?? "",
+        s.blinkRatePm?.toFixed(1) ?? "", s.swallowEfficiency?.toFixed(1) ?? "",
+        s.backspaceRate != null ? (s.backspaceRate * 100).toFixed(1) : "",
+        s.neurocognitivaScore?.toFixed(1) ?? "", s.phq9Proxy?.toFixed(0) ?? "",
+        s.gad7Proxy?.toFixed(0) ?? "", s.alsfrsRResp ?? "",
+        s.horasUsoBiPAP?.toFixed(1) ?? "", s.eventosTos ?? "",
+        s.porcionesComidaDia ?? "", s.tiempoAlimentacionMin ?? "",
+        s.consistenciaAlimento ?? "", s.scoreAlertaIA?.toFixed(0) ?? "",
+        s.nivelUrgencia ?? "",
+        s.semana != null && suggestedWeeks.has(s.semana) ? "MIGRAR A EYE-TRACKING" : "",
+      ]);
+    const csv = [headers, ...rows]
+      .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${patientApiId}_${staticPatient.key}_sesiones.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="min-h-[100dvh] w-full bg-gray-50 dark:bg-[#0F1623] text-gray-900 dark:text-white pb-12 transition-colors duration-300">
       <header className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#151E2E] sticky top-0 z-10 transition-colors duration-300">
@@ -182,28 +249,28 @@ export default function PatientDetail() {
                 className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400 whitespace-nowrap"
               >
                 <Wind className="w-3.5 h-3.5 mr-1.5 inline" />
-                Neumología
+                {t("tab_neumologia")}
               </TabsTrigger>
               <TabsTrigger
                 value="neurologia"
                 className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400 whitespace-nowrap"
               >
                 <Keyboard className="w-3.5 h-3.5 mr-1.5 inline" />
-                Neurología
+                {t("tab_neurologia")}
               </TabsTrigger>
               <TabsTrigger
                 value="psicologia"
                 className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400 whitespace-nowrap"
               >
                 <Brain className="w-3.5 h-3.5 mr-1.5 inline" />
-                Psicología
+                {t("tab_psicologia")}
               </TabsTrigger>
               <TabsTrigger
                 value="gastro"
                 className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white text-gray-500 dark:text-gray-400 whitespace-nowrap"
               >
                 <Heart className="w-3.5 h-3.5 mr-1.5 inline" />
-                Gastro
+                {t("tab_gastro")}
               </TabsTrigger>
               <TabsTrigger
                 value="historico"
@@ -429,50 +496,60 @@ export default function PatientDetail() {
                 </div>
               ) : (
                 <>
-                  <div className="px-6 py-3 bg-[#178BB5]/10 text-[#178BB5] text-sm font-medium border-b border-[#178BB5]/20 flex items-center justify-between">
-                    <span>
+                  <div className="px-6 py-3 bg-[#178BB5]/10 text-[#178BB5] text-sm font-medium border-b border-[#178BB5]/20 flex items-center justify-between gap-3">
+                    <span className="whitespace-nowrap">
                       {lang === "es"
                         ? `${sessions.length} registros totales · Página ${historyPage + 1} de ${totalPages}`
                         : `${sessions.length} total records · Page ${historyPage + 1} of ${totalPages}`}
                     </span>
-                    {totalPages > 1 && (
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => setHistoryPage((p) => Math.max(0, p - 1))}
-                          disabled={historyPage === 0}
-                          className="p-1 rounded hover:bg-[#178BB5]/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                          aria-label="Previous page"
-                        >
-                          <ChevronLeft className="w-4 h-4" />
-                        </button>
-                        <span className="text-xs font-mono">{historyPage + 1}/{totalPages}</span>
-                        <button
-                          onClick={() => setHistoryPage((p) => Math.min(totalPages - 1, p + 1))}
-                          disabled={historyPage >= totalPages - 1}
-                          className="p-1 rounded hover:bg-[#178BB5]/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                          aria-label="Next page"
-                        >
-                          <ChevronRight className="w-4 h-4" />
-                        </button>
-                      </div>
-                    )}
+                    <div className="flex items-center gap-3 flex-shrink-0">
+                      <button
+                        onClick={exportCSV}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#178BB5]/20 hover:bg-[#178BB5]/35 text-[#178BB5] text-xs font-semibold transition-colors"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        {t("history_export_csv")}
+                      </button>
+                      {totalPages > 1 && (
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => setHistoryPage((p) => Math.max(0, p - 1))}
+                            disabled={historyPage === 0}
+                            className="p-1 rounded hover:bg-[#178BB5]/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                            aria-label="Previous page"
+                          >
+                            <ChevronLeft className="w-4 h-4" />
+                          </button>
+                          <span className="text-xs font-mono">{historyPage + 1}/{totalPages}</span>
+                          <button
+                            onClick={() => setHistoryPage((p) => Math.min(totalPages - 1, p + 1))}
+                            disabled={historyPage >= totalPages - 1}
+                            className="p-1 rounded hover:bg-[#178BB5]/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                            aria-label="Next page"
+                          >
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                       <thead className="text-xs uppercase bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
                         <tr>
-                          <th className="px-4 py-4">Sem.</th>
-                          <th className="px-4 py-4">Etapa</th>
+                          <th className="px-4 py-4">{t("history_week")}</th>
+                          <th className="px-4 py-4">{t("history_stage")}</th>
                           <th className="px-4 py-4">{t("history_bpm")}</th>
-                          {hasSpo2 && <th className="px-4 py-4">SpO₂ %</th>}
+                          {hasSpo2 && <th className="px-4 py-4">{t("history_spo2")}</th>}
                           {hasIkd && <th className="px-4 py-4">{t("history_ikd")}</th>}
                           {hasFvc && <th className="px-4 py-4">{t("history_fvc")}</th>}
                           {hasDwell && <th className="px-4 py-4">{t("history_dwell")}</th>}
-                          {hasBlink && <th className="px-4 py-4">Blink/min</th>}
+                          {hasBlink && <th className="px-4 py-4">{t("history_blink_rate")}</th>}
                           {hasSwallow && <th className="px-4 py-4">{t("history_swallow")}</th>}
-                          {hasBackspace && <th className="px-4 py-4">Backsp. %</th>}
+                          {hasBackspace && <th className="px-4 py-4">{t("history_backspace_pct")}</th>}
                           {hasNeuro && <th className="px-4 py-4">{t("metric_neuro")}</th>}
                           {hasPhq9 && <th className="px-4 py-4">PHQ-9</th>}
+                          {hasInterfaceSuggestion && <th className="px-4 py-4 text-amber-500">{t("history_interface_flag")}</th>}
                         </tr>
                       </thead>
                       <tbody>
@@ -490,6 +567,15 @@ export default function PatientDetail() {
                             {hasBackspace && <td className="px-4 py-3">{h.backspaceRate != null ? `${(h.backspaceRate * 100).toFixed(1)}` : "—"}</td>}
                             {hasNeuro && <td className="px-4 py-3">{h.neurocognitivaScore?.toFixed(1) ?? "—"}</td>}
                             {hasPhq9 && <td className="px-4 py-3">{h.phq9Proxy?.toFixed(0) ?? "—"}</td>}
+                            {hasInterfaceSuggestion && (
+                              <td className="px-4 py-3">
+                                {h.semana != null && suggestedWeeks.has(h.semana) ? (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded px-1.5 py-0.5 whitespace-nowrap">
+                                    {t("interface_flag_value")}
+                                  </span>
+                                ) : "—"}
+                              </td>
+                            )}
                           </tr>
                         ))}
                       </tbody>

@@ -1,5 +1,5 @@
 import { useParams, Link } from "wouter";
-import { PATIENTS, PATIENT_KEY_TO_ID } from "@/data/patients";
+import { PATIENTS, PATIENT_KEY_TO_ID, type PatientConfig } from "@/data/patients";
 import { ArrowLeft, Phone, Keyboard, Heart, Wind, Eye, Droplets, Utensils, Sun, RefreshCw, Smile, Loader2 } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 import { useT } from "@/lib/i18n";
@@ -115,6 +115,70 @@ function deriveSignals(session: ClinicalSession | undefined, lang: string): Sign
   return signals;
 }
 
+// ── Incentive message generator ───────────────────────────────────────────
+
+function generateIncentiveMessage(
+  patient: PatientConfig,
+  lastSession: ClinicalSession | undefined,
+  lang: "es" | "en"
+): { title: string; message: string; type: "success" | "alert" | "info" } {
+  const caretakerName = patient.interlocutor.split(" ")[0];
+  const patientFirstName = patient.name.split(" ")[0];
+  const es = lang === "es";
+  const nutritionLogged = (lastSession?.porcionesComidaDia ?? 0) > 0;
+  const phq9High = (lastSession?.phq9Proxy ?? 0) >= 15;
+  const backspaceHigh = (lastSession?.backspaceRate ?? 0) > 0.25;
+  const porciones = lastSession?.porcionesComidaDia ?? 0;
+
+  if (nutritionLogged && patient.id === "PT-005") {
+    return {
+      type: "success",
+      title: es ? "¡Mensaje del Sistema VoxWell!" : "VoxWell System Message!",
+      message: es
+        ? `¡Gran trabajo hoy, ${caretakerName}! Gracias a que registraste las porciones de comida de ${patientFirstName}, el equipo redujo la tasa de error. El neurólogo de TecSalud ya tiene el reporte listo. ¡Estás haciéndolo increíble!`
+        : `Great job today, ${caretakerName}! Thanks to logging ${patientFirstName}'s meal portions, the team reduced the error rate. The TecSalud neurologist already has the report ready. You're doing amazing!`,
+    };
+  }
+
+  if ((phq9High || backspaceHigh) && patient.id === "PT-001") {
+    return {
+      type: "alert",
+      title: es ? "Alerta de Bienestar — Sistema VoxWell" : "Wellness Alert — VoxWell System",
+      message: es
+        ? `${caretakerName}, hoy ${patientFirstName} mostró un alto nivel de aislamiento en sus textos. Tu bitácora de cuidado es vital: el checklist de hoy prioriza tiempo de calidad libre de pantallas. Pon su música favorita de Umm Kulthum.`
+        : `${caretakerName}, today ${patientFirstName} showed a high level of isolation in her texts. Your care log is vital: today's checklist prioritizes quality screen-free time. Play her favorite Umm Kulthum music.`,
+    };
+  }
+
+  if (nutritionLogged) {
+    return {
+      type: "success",
+      title: es ? "Sistema VoxWell" : "VoxWell System",
+      message: es
+        ? `${caretakerName}, hoy registraste ${porciones} porciones de alimentación de ${patientFirstName}. Gracias a tu bitácora, el equipo de TecSalud tiene los datos actualizados en tiempo real.`
+        : `${caretakerName}, you logged ${porciones} meal portions for ${patientFirstName} today. Thanks to your log, the TecSalud team has real-time updated data.`,
+    };
+  }
+
+  if (backspaceHigh) {
+    return {
+      type: "info",
+      title: es ? "Sistema VoxWell" : "VoxWell System",
+      message: es
+        ? `${caretakerName}, ${patientFirstName} tuvo dificultades digitales esta semana. Tu presencia durante las sesiones reduce el error significativamente. ¿Puedes acompañarle mañana?`
+        : `${caretakerName}, ${patientFirstName} had digital difficulties this week. Your presence during sessions significantly reduces errors. Can you join tomorrow's session?`,
+    };
+  }
+
+  return {
+    type: "info",
+    title: es ? "Sistema VoxWell" : "VoxWell System",
+    message: es
+      ? `${caretakerName}, tu dedicación diaria es parte fundamental del tratamiento de ${patientFirstName}. Cada dato que registras ayuda al equipo médico a tomar mejores decisiones.`
+      : `${caretakerName}, your daily dedication is a fundamental part of ${patientFirstName}'s treatment. Every data point you log helps the medical team make better decisions.`,
+  };
+}
+
 // ── Component ──────────────────────────────────────────────────────────────
 
 export default function CaretakerView() {
@@ -206,6 +270,28 @@ export default function CaretakerView() {
             </div>
           )}
         </div>
+
+        {(() => {
+          const incentive = generateIncentiveMessage(staticPatient, lastSession, lang);
+          const styles = {
+            success: { wrapper: "bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-700/50", title: "text-emerald-700 dark:text-emerald-300", body: "text-emerald-800 dark:text-emerald-200", dot: "bg-emerald-500" },
+            alert:   { wrapper: "bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-700/50",   title: "text-amber-700 dark:text-amber-300",   body: "text-amber-800 dark:text-amber-200",   dot: "bg-amber-500"   },
+            info:    { wrapper: "bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-700/50",           title: "text-sky-700 dark:text-sky-300",       body: "text-sky-800 dark:text-sky-200",       dot: "bg-sky-500"     },
+          }[incentive.type];
+          return (
+            <div className={`rounded-3xl p-8 md:p-10 ${styles.wrapper}`} data-testid="caretaker-incentive">
+              <div className="flex items-center gap-3 mb-4">
+                <span className={`w-3 h-3 rounded-full ${styles.dot} animate-pulse`} />
+                <h2 className={`text-lg font-bold uppercase tracking-wider ${styles.title}`}>
+                  {incentive.title}
+                </h2>
+              </div>
+              <p className={`text-2xl md:text-3xl font-medium leading-relaxed ${styles.body}`}>
+                {incentive.message}
+              </p>
+            </div>
+          );
+        })()}
 
         <div>
           <h2 className="text-2xl text-gray-500 dark:text-gray-400 font-bold mb-8 uppercase tracking-wider px-4">

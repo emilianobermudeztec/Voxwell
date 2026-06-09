@@ -1,3 +1,2 @@
-- [Google Sheets live integration](sheets-integration.md) — Express route fetches CSV, parses European decimals (comma→period), 30s cache; no API key needed.
-- [Orval hooks queryKey](orval-hooks-querykey.md) — TanStack Query v5 requires queryKey in UseQueryOptions; use generated getGet*QueryKey() helpers when overriding options.
-- [Chart data transform pattern](chart-transform-pattern.md) — PatientDetail transforms ClinicalSession[] into typed chart-specific shapes before passing to chart components; charts are pure display.
+- [VoxWell i18n pattern](voxwell-i18n.md) — panels use useApp() internally for lang; i18n.ts holds UI keys; inline ternaries for panel-specific strings
+- [VoxWell Sugerencia algorithm](voxwell-interface-suggestion.md) — Worsening+keyboard only; runs of ≥3 consecutive qualifying sessions (IKD>700 AND backspace>0.25, gap≤2 weeks); flags all sessions in those runs

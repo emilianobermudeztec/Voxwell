@@ -75,6 +75,28 @@ export const translations = {
     status_alerta: "Alerta",
     status_critico: "Crítico",
 
+    // Specialty tabs
+    tab_neumologia: "Neumología",
+    tab_neurologia: "Neurología",
+    tab_psicologia: "Psicología",
+    tab_gastro: "Gastro",
+
+    // History table columns
+    history_week: "Sem.",
+    history_stage: "Etapa",
+    history_blink_rate: "Blink/min",
+    history_backspace_pct: "Backsp. %",
+    history_spo2: "SpO₂ %",
+
+    // Export and interface flag
+    history_export_csv: "Exportar CSV",
+    history_interface_flag: "Suger. Interfaz",
+    interface_flag_value: "MIGRAR EYE-TRACKING",
+
+    // Caretaker incentive
+    caretaker_incentive_title: "Mensaje del Sistema VoxWell",
+    caretaker_incentive_alert_title: "Alerta de Bienestar — VoxWell",
+
     // Not found
     patient_not_found: "Paciente no encontrado",
     profile_not_found: "Perfil no encontrado",
@@ -154,6 +176,28 @@ export const translations = {
     status_estable: "Stable",
     status_alerta: "Alert",
     status_critico: "Critical",
+
+    // Specialty tabs
+    tab_neumologia: "Pulmonology",
+    tab_neurologia: "Neurology",
+    tab_psicologia: "Psychology",
+    tab_gastro: "Gastro",
+
+    // History table columns
+    history_week: "Week",
+    history_stage: "Stage",
+    history_blink_rate: "Blink/min",
+    history_backspace_pct: "Backsp. %",
+    history_spo2: "SpO₂ %",
+
+    // Export and interface flag
+    history_export_csv: "Export CSV",
+    history_interface_flag: "Interface Flag",
+    interface_flag_value: "MIGRATE EYE-TRACK",
+
+    // Caretaker incentive
+    caretaker_incentive_title: "VoxWell System Message",
+    caretaker_incentive_alert_title: "Wellness Alert — VoxWell",
 
     // Not found
     patient_not_found: "Patient not found",
