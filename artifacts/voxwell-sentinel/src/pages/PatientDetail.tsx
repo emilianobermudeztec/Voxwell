@@ -1,5 +1,5 @@
 import { useParams, Link } from "wouter";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { PATIENTS, PATIENT_KEY_TO_ID, formatWeek } from "@/data/patients";
 import { ArrowLeft, Heart, Wind, Keyboard, Brain, Clock, AlertTriangle, Loader2, ChevronLeft, ChevronRight, Eye, Activity } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -16,6 +16,9 @@ import { useT } from "@/lib/i18n";
 import { AppControls } from "@/components/AppControls";
 import { usePatients, usePatientHistory } from "@/hooks/useLiveData";
 import type { ClinicalSession } from "@workspace/api-client-react";
+import { TrendCard } from "@/components/TrendCard";
+import { AlertTimeline } from "@/components/AlertTimeline";
+import { computeTrends, detectAlerts } from "@/lib/clinicalTrends";
 
 export default function PatientDetail() {
   const { patientId } = useParams();
@@ -112,6 +115,9 @@ export default function PatientDetail() {
   const hasSpo2 = sessions.some((s) => s.spo2Nocturna != null);
   const hasPhq9 = sessions.some((s) => s.phq9Proxy != null);
   const hasBlink = sessions.some((s) => s.blinkRatePm != null);
+
+  const trends = useMemo(() => computeTrends(sessions), [sessions]);
+  const alertEvents = useMemo(() => detectAlerts(sessions), [sessions]);
 
   return (
     <div className="min-h-[100dvh] w-full bg-gray-50 dark:bg-[#0F1623] text-gray-900 dark:text-white pb-12 transition-colors duration-300">
@@ -296,6 +302,32 @@ export default function PatientDetail() {
                 )}
               </div>
               {renderDashboard()}
+
+              {!historyLoading && trends.length > 0 && (
+                <div className="mt-8 space-y-6">
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                      {lang === "es" ? "Tendencias — vs. hace 4 semanas" : "Trends — vs. 4 weeks ago"}
+                    </h3>
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                      {trends.map((tr) => (
+                        <TrendCard key={tr.key} trend={tr} lang={lang} />
+                      ))}
+                    </div>
+                  </div>
+                  {alertEvents.length > 0 && (
+                    <div>
+                      <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
+                        {lang === "es" ? "Alertas Históricas" : "Historical Alerts"}
+                        <span className="ml-2 text-[10px] normal-case text-gray-600 font-normal tracking-normal">
+                          ({alertEvents.length} {lang === "es" ? "eventos detectados" : "events detected"})
+                        </span>
+                      </h3>
+                      <AlertTimeline events={alertEvents} lang={lang} />
+                    </div>
+                  )}
+                </div>
+              )}
             </motion.div>
           </TabsContent>
 
